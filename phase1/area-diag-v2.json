@@ -1,0 +1,242 @@
+[
+  {
+    "number": 99905,
+    "trueArea": "CSS",
+    "inCosTop10": false,
+    "rerankAllTop1": "Cache Components",
+    "rerankAllTop1Score": 0.9977990388870239,
+    "inRerankAllTop3": false
+  },
+  {
+    "number": 98306,
+    "trueArea": "Cache Components",
+    "inCosTop10": true,
+    "rerankAllTop1": "Cache Components",
+    "rerankAllTop1Score": 0.9979820251464844,
+    "inRerankAllTop3": true
+  },
+  {
+    "number": 102742,
+    "trueArea": "Connection",
+    "inCosTop10": false,
+    "rerankAllTop1": "Instrumentation",
+    "rerankAllTop1Score": 0.9924762845039368,
+    "inRerankAllTop3": false
+  },
+  {
+    "number": 99424,
+    "trueArea": "Draft Mode",
+    "inCosTop10": true,
+    "rerankAllTop1": "Draft Mode",
+    "rerankAllTop1Score": 0.9773319363594055,
+    "inRerankAllTop3": true
+  },
+  {
+    "number": 99428,
+    "trueArea": "Dynamic Routes",
+    "inCosTop10": false,
+    "rerankAllTop1": "Turbopack",
+    "rerankAllTop1Score": 0.9790707230567932,
+    "inRerankAllTop3": true
+  },
+  {
+    "number": 100829,
+    "trueArea": "Error Handling",
+    "inCosTop10": true,
+    "rerankAllTop1": "Cache Components",
+    "rerankAllTop1Score": 0.9969907402992249,
+    "inRerankAllTop3": true
+  },
+  {
+    "number": 98468,
+    "trueArea": "Error Overlay",
+    "inCosTop10": true,
+    "rerankAllTop1": "Error Overlay",
+    "rerankAllTop1Score": 0.9422078728675842,
+    "inRerankAllTop3": true
+  },
+  {
+    "number": 98404,
+    "trueArea": "Form (next/form)",
+    "inCosTop10": true,
+    "rerankAllTop1": "Form (next/form)",
+    "rerankAllTop1Score": 0.9986497759819031,
+    "inRerankAllTop3": true
+  },
+  {
+    "number": 100959,
+    "trueArea": "Headers",
+    "inCosTop10": false,
+    "rerankAllTop1": "Cache Components",
+    "rerankAllTop1Score": 0.9993583559989929,
+    "inRerankAllTop3": true
+  },
+  {
+    "number": 100299,
+    "trueArea": "Image (next/image)",
+    "inCosTop10": true,
+    "rerankAllTop1": "Image (next/image)",
+    "rerankAllTop1Score": 0.9928916692733765,
+    "inRerankAllTop3": true
+  },
+  {
+    "number": 101096,
+    "trueArea": "Linking and Navigating",
+    "inCosTop10": true,
+    "rerankAllTop1": "Linking and Navigating",
+    "rerankAllTop1Score": 0.9978110790252686,
+    "inRerankAllTop3": true
+  },
+  {
+    "number": 100531,
+    "trueArea": "Linting",
+    "inCosTop10": true,
+    "rerankAllTop1": "Linting",
+    "rerankAllTop1Score": 0.9936898946762085,
+    "inRerankAllTop3": true
+  },
+  {
+    "number": 99339,
+    "trueArea": "Loading UI and Streaming",
+    "inCosTop10": true,
+    "rerankAllTop1": "Cache Components",
+    "rerankAllTop1Score": 0.9836063385009766,
+    "inRerankAllTop3": true
+  },
+  {
+    "number": 99473,
+    "trueArea": "Metadata",
+    "inCosTop10": true,
+    "rerankAllTop1": "Metadata",
+    "rerankAllTop1Score": 0.9935362935066223,
+    "inRerankAllTop3": true
+  },
+  {
+    "number": 102493,
+    "trueArea": "Output",
+    "inCosTop10": false,
+    "rerankAllTop1": "Performance",
+    "rerankAllTop1Score": 0.9396412968635559,
+    "inRerankAllTop3": true
+  },
+  {
+    "number": 99440,
+    "trueArea": "Performance",
+    "inCosTop10": true,
+    "rerankAllTop1": "Performance",
+    "rerankAllTop1Score": 0.9969654679298401,
+    "inRerankAllTop3": true
+  },
+  {
+    "number": 99029,
+    "trueArea": "Redirects",
+    "inCosTop10": true,
+    "rerankAllTop1": "Linking and Navigating",
+    "rerankAllTop1Score": 0.7115463614463806,
+    "inRerankAllTop3": false
+  },
+  {
+    "number": 98960,
+    "trueArea": "Route Handlers",
+    "inCosTop10": false,
+    "rerankAllTop1": "Route Handlers",
+    "rerankAllTop1Score": 0.6869909167289734,
+    "inRerankAllTop3": true
+  },
+  {
+    "number": 100151,
+    "trueArea": "Runtime",
+    "inCosTop10": true,
+    "rerankAllTop1": "Loading UI and Streaming",
+    "rerankAllTop1Score": 0.9916184544563293,
+    "inRerankAllTop3": false
+  },
+  {
+    "number": 101885,
+    "trueArea": "Script (next/script)",
+    "inCosTop10": true,
+    "rerankAllTop1": "Script (next/script)",
+    "rerankAllTop1Score": 0.9116843342781067,
+    "inRerankAllTop3": true
+  },
+  {
+    "number": 102250,
+    "trueArea": "Server Actions",
+    "inCosTop10": false,
+    "rerankAllTop1": "Server Actions",
+    "rerankAllTop1Score": 0.9373679757118225,
+    "inRerankAllTop3": true
+  },
+  {
+    "number": 101216,
+    "trueArea": "Turbopack",
+    "inCosTop10": true,
+    "rerankAllTop1": "Turbopack",
+    "rerankAllTop1Score": 0.9548516869544983,
+    "inRerankAllTop3": true
+  },
+  {
+    "number": 98251,
+    "trueArea": "TypeScript",
+    "inCosTop10": true,
+    "rerankAllTop1": "TypeScript",
+    "rerankAllTop1Score": 0.7171369194984436,
+    "inRerankAllTop3": true
+  },
+  {
+    "number": 99766,
+    "trueArea": "create-next-app",
+    "inCosTop10": true,
+    "rerankAllTop1": "create-next-app",
+    "rerankAllTop1Score": 0.9978942275047302,
+    "inRerankAllTop3": true
+  },
+  {
+    "number": 98720,
+    "trueArea": "Draft Mode",
+    "inCosTop10": true,
+    "rerankAllTop1": "Cache Components",
+    "rerankAllTop1Score": 0.9938644170761108,
+    "inRerankAllTop3": true
+  },
+  {
+    "number": 99374,
+    "trueArea": "Dynamic Routes",
+    "inCosTop10": false,
+    "rerankAllTop1": "Cache Components",
+    "rerankAllTop1Score": 0.9842279553413391,
+    "inRerankAllTop3": true
+  },
+  {
+    "number": 99915,
+    "trueArea": "Error Handling",
+    "inCosTop10": false,
+    "rerankAllTop1": "Error Overlay",
+    "rerankAllTop1Score": 0.2834601104259491,
+    "inRerankAllTop3": false
+  },
+  {
+    "number": 98467,
+    "trueArea": "Error Overlay",
+    "inCosTop10": true,
+    "rerankAllTop1": "Error Overlay",
+    "rerankAllTop1Score": 0.9680899977684021,
+    "inRerankAllTop3": true
+  },
+  {
+    "number": 100721,
+    "trueArea": "Headers",
+    "inCosTop10": true,
+    "rerankAllTop1": "Headers",
+    "rerankAllTop1Score": 0.9761781692504883,
+    "inRerankAllTop3": true
+  },
+  {
+    "number": 98402,
+    "trueArea": "Image (next/image)",
+    "inCosTop10": true,
+    "rerankAllTop1": "Image (next/image)",
+    "rerankAllTop1Score": 0.9995579719543457,
+    "inRerankAllTop3": true
+  }
+]

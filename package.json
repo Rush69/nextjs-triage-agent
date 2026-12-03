@@ -1,0 +1,23 @@
+{
+  "description": "AI triage agent for real Next.js issues and PRs, built with Superlinked SIE. Infer-a-thon Track 2 (Agentic Engineering).",
+  "devDependencies": {
+    "@types/node": "^26.6.11",
+    "typescript": "^5"
+  },
+  "engines": {
+    "node": ">=20"
+  },
+  "license": "Apache-2.0",
+  "main": "dist/run.js",
+  "name": "nextjs-triage-agent",
+  "scripts": {
+    "build": "tsc",
+    "demo": "npx tsx agent/run.ts",
+    "eval": "npx tsx agent/eval.ts",
+    "test": "npm run build && node --test dist/agent/tests/*.test.js",
+    "typecheck": "tsc --noEmit",
+    "warmup": "npx tsx agent/warmup.ts"
+  },
+  "type": "commonjs",
+  "version": "0.1.0"
+}

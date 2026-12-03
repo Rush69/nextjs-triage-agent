@@ -1,0 +1,7 @@
+node_modules/
+dist/
+.env
+*.log
+agent-log.jsonl
+# Reference-only copy of the Superlinked cookbook (own .git) — never part of the submission.
+research/

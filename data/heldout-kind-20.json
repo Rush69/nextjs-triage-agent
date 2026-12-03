@@ -1,0 +1,324 @@
+{
+  "snapshotDate": "2026-12-03",
+  "source": "GitHub connector, fetched 2026-12-03",
+  "count": 20,
+  "selection": "CLOSED issues with kind label bug (10) or Improvement (10), SETTLED (updated) 2026-09-04..2026-12-03, newest-updated first, disjoint from heldout-area-30. Window is by updated date, not created date: kind labels are applied by maintainers days-weeks after filing, so only 2 closed bug-labelled issues were CREATED in the window (and 0 Improvement). CAVEAT: only 9 closed Improvement issues were updated in the strict 90-day window (2026-09-04..2026-12-03); the 10th, #75709, was updated 2026-09-03 — one day outside it (91-day window for that single item). This matches the Phase 0 count of 10 closed Improvement in the window measured from 2026-09-03.",
+  "issues": [
+    {
+      "number": 101501,
+      "title": "`--debug-prerender` intermittently classifies an `ImageResponse` metadata route as dynamic (ƒ/○ flip on identical builds)",
+      "body": "### Link to the code that reproduces this issue\n\nhttps://github.com/HamedSadim1/nextjs-og-image-prerender-repro\n\n### To Reproduce\n\n1. `npm install` (the repo pins `next@canary`, currently `16.5.0-canary.46`).\n2. Repeat a cold build and watch the `/opengraph-image` line:\n\n```bash\nfor i in 1 2 3 4 5 6; do\n  rm -rf .next\n  npx next build --debug-prerender | grep opengraph-image\ndone\n```\n\n3. Check whether `.next/server/app/opengraph-image.body` was written.\n\n### Current vs. Expected behavior\n\nExpected: a metadata image route that reads no dynamic input is prerendered (`○`) in every build, exactly as it is with a plain `next build`.\n\nActual, identical code, six consecutive cold builds of the reproduction on `next@16.5.0-canary.46`:\n\n| run | route | `.next/server/app/opengraph-image.body` |\n| --- | --- | --- |\n| 1 | `○` | written |\n| 2 | `ƒ` | missing |\n| 3 | `ƒ` | missing |\n| 4 | `ƒ` | missing |\n| 5 | `ƒ` | missing |\n| 6 | `ƒ` | missing |\n\nThe build output contains no warning and no error when it flips — only the symbol changes:\n\n```\n├ ○ /opengraph-image\n├ ƒ /opengraph-image\n```\n\n### Which area(s) are affected? (Select all that apply)\n\n- [x] Metadata image routes (`opengraph-image`, `next/og`)\n- [x] Cache Components / prerendering\n- [x] Build (`next build --debug-prerender`)\n\n### Additional context\n\nThe route uses no dynamic APIs — no `headers()`, `cookies()`, `fetch`, `Date.now()`, `Math.random()` — and exports no `dynamic`/`revalidate` options:\n\n```tsx\nexport const alt = \"og repro\";\nexport const size = { width: 1200, height: 630 };\nexport const contentType = \"image/png\";\n\nexport default function Image() {\n  return new ImageResponse(<div style={{ /* … */ }}>og repro</div>, { ...size });\n}\n```\n\nMeasurements:\n\n- `next@16.5.0-canary.46`: 5 of 6 `--debug-prerender` builds reported `ƒ`.\n- The same reproduction on `next@16.4.5`: 5 of 6 reported `ƒ`.\n- A larger private app on `next@16.4.5` produced 9× `ƒ` / 6× `○` across 15 debug builds, while 6 plain `next build` runs were all `○` (the last one wrote an `opengraph-image.body` of 100,805 bytes).\n\nThe route is rendered and then discarded rather than skipped: with a temporary `console.log` at the top of the default export, it runs twice in both outcomes (the two prerender passes), but only the `○` builds emit `.body`/`.meta`. Adding that one `console.log` also turned 3 consecutive builds into `○`, and plain production builds never reproduce it — consistent with a timing race rather than a difference in input.\n\nWhere the race appears to be decided, in `16.4.5`/`16.5.0-canary.46` sources:\n\n- `server/og/cache-image-response.ts`: under Cache Components the image is serialized with `prerenderToNodeStream`, guarded by `createHangingInputAbortSignal`. If the abort fires before the serialization finishes, `resultIsPartial` is set and the function returns `makeDynamicHangingPromise(renderSignal, workStore.route, 'dynamic \"ImageResponse\"')`; the in-code comment states that the final prerender then classifies the route as dynamic.\n- `server/app-render/dynamic-rendering.ts`, `createHangingInputAbortSignal`: in the final stage it calls `scheduleOnNextTick(() => controller.abort())`, i.e. it waits exactly one tick.\n- `build/define-env.ts` sets `process.env.NODE_ENV` to `development` when `allowDevelopmentBuild` is on, which `--debug-prerender` enables — so the image renders with the development React build and loses that single-tick race intermittently.\n- Side effect: in development `server/og/image-response.ts` also sets `cache-control: no-cache, no-store`, so a debug build's prerendered output is not representative even when the prerender succeeds.\n\nWhat would make this diagnosable: `--debug-prerender` should not change the static/dynamic classification of a route with no dynamic input, and if the image really cannot be produced within the budget, a warning naming the route would help far more than a silent `ƒ`.\n\nThis is a re-file: the previous report (#101500) was auto-closed for an invalid reproduction link. The link section above now contains only the URL.\n\n### Describe the bug\n\nUnder Cache Components a synchronous `ImageResponse` metadata route is classified as static or dynamic depending on whether its prerender wins a one-tick race, so identical builds alternate between `○` and `ƒ` silently.\n\n### Provide environment information\n\n```\nOperating System:\n  Platform: win32\n  Arch: x64\n  Version: Windows 11 (10.0.26100)\nBinaries:\n  Node: 24.14.0\n  npm: 11.6.0\nRelevant Packages:\n  next: 16.5.0-canary.46 (also reproduced on 16.4.5)\n  react: 19.3.1\n  react-dom: 19.3.1\n  typescript: 5.x\nBundler: Turbopack (default for next build)\n```\n",
+      "labels": [
+        "bug",
+        "Metadata",
+        "locked",
+        "Cache Components"
+      ],
+      "state": "closed",
+      "createdAt": "2026-11-10T12:16:58Z",
+      "updatedAt": "2026-11-27T00:15:56Z",
+      "url": "https://github.com/vercel/next.js/issues/101501",
+      "author": "HamedSadim1",
+      "commentsCount": 1
+    },
+    {
+      "number": 71889,
+      "title": "Module '\"next\" has no exported member \"X\" (eg, 'Image', 'NextConfig').",
+      "body": "### Link to the code that reproduces this issue\n\nhttps://github.com/nextui-org/next-app-template\n\n### To Reproduce\n\n1. Upgrade to `v15` from `v14`\r\n2. Enable turbopack\r\n3. start dev server\r\n*using typescript\n\n### Current vs. Expected behavior\n\n## Expected behevior\r\n- Import stuff (like Image, Metadata) from `next` package\r\n## Currently\r\n- you can't\r\n\r\n## Though you can: (**Fix**)\r\n1. Disable turbopack\r\n2. start dev server\r\n\n\n### Provide environment information\n\n```bash\nOperating System:\r\n  Platform: linux\r\n  Arch: x64\r\n  Version: #1 ZEN SMP PREEMPT_DYNAMIC Tue, 22 Oct 2024 18:31:33 +0000\r\nBinaries:\r\n  Node: 20.18.0\r\n  npm: N/A\r\n  Yarn: N/A\r\n  pnpm: 9.12.2\r\nRelevant Packages:\r\n  next: 15.0.1\r\n  eslint-config-next: 15.0.1\r\n  react: 19.0.0-rc-cae764ce-20241025\r\n  react-dom: 19.0.0-rc-cae764ce-20241025\r\n  typescript: 5.6.3\n```\n\n\n### Which area(s) are affected? (Select all that apply)\n\nModule Resolution\n\n### Which stage(s) are affected? (Select all that apply)\n\nnext dev (local)\n\n### Additional context\n\n_No response_",
+      "labels": [
+        "bug",
+        "locked",
+        "Module Resolution"
+      ],
+      "state": "closed",
+      "createdAt": "2024-10-26T05:53:15Z",
+      "updatedAt": "2026-11-26T12:08:31Z",
+      "url": "https://github.com/vercel/next.js/issues/71889",
+      "author": "4rpan",
+      "commentsCount": 4
+    },
+    {
+      "number": 69043,
+      "title": "New page is called when intercepting routes are terminated before the server action is completed",
+      "body": "### Link to the code that reproduces this issue\n\nhttps://github.com/JoSuwon/intercepting-routes-with-server-action\n\n### To Reproduce\n\n1. Start the application in development or visit deploy application (https://intercepting-routes-with-server-action.vercel.app/)\r\n2. Click the button to open the modal (This modal consists of intercepting routes and performs a server-action when mounted, which returns the result after 3 seconds)\r\n3. Ends interception-routes and returns to main before server-action completes execution (before 3 seconds)\r\n4. The app/page.tsx file is newly rendered on the server. (Check that page loaded time and random number are changed)\r\n\r\n\r\n`When you go back before the server-action is complete`\r\n\r\nhttps://github.com/user-attachments/assets/83931317-8543-43d5-8071-71e972248e62\r\n\r\n`When you go back after the server-action is complete`\r\n\r\nhttps://github.com/user-attachments/assets/7deebe11-78a1-4a5b-b698-de28df7ca7fb\r\n\r\n\n\n### Current vs. Expected behavior\n\nEven if interception-routes is terminated before the server-action is complete, I think app/page.tsx should be maintained without new rendering.\n\n### Provide environment information\n\n```bash\nOperating System:\r\n  Platform: darwin\r\n  Arch: arm64\r\n  Version: Darwin Kernel Version 24.0.0: Wed Aug  7 03:08:56 PDT 2024; root:xnu-11215.1.9~22/RELEASE_ARM64_T6020\r\n  Available memory (MB): 16384\r\n  Available CPU cores: 10\r\nBinaries:\r\n  Node: 20.14.0\r\n  npm: 10.7.0\r\n  Yarn: 1.22.19\r\n  pnpm: 9.4.0\r\nRelevant Packages:\r\n  next: 14.2.5 // Latest available version is detected (14.2.5).\r\n  eslint-config-next: 14.2.5\r\n  react: 18.3.1\r\n  react-dom: 18.3.1\r\n  typescript: 5.5.4\r\nNext.js Config:\r\n  output: N/A\n```\n\n\n### Which area(s) are affected? (Select all that apply)\n\nParallel & Intercepting Routes, Partial Prerendering (PPR)\n\n### Which stage(s) are affected? (Select all that apply)\n\nnext dev (local), next start (local), Vercel (Deployed)\n\n### Additional context\n\nInstalling the next@canary version and running dev encountered the same problem, and the build failed and distributed to vercel as 14.2.5 version.\r\n\r\n\r\ndeploy link : https://intercepting-routes-with-server-action.vercel.app/",
+      "labels": [
+        "bug",
+        "locked",
+        "Parallel & Intercepting Routes",
+        "Cache Components"
+      ],
+      "state": "closed",
+      "createdAt": "2024-08-19T06:18:27Z",
+      "updatedAt": "2026-11-14T12:07:18Z",
+      "url": "https://github.com/vercel/next.js/issues/69043",
+      "author": "JoSuwon",
+      "commentsCount": 2
+    },
+    {
+      "number": 66016,
+      "title": "window.history.pushState does not work with transitions",
+      "body": "### Link to the code that reproduces this issue\n\nhttps://github.com/arackaf/react-query-rsc-blog-post/blob/special/push-state-with-transition/src/app/components/BookSearchForm.tsx#L23\n\n### To Reproduce\n\nRun app\r\nBrowse to http://localhost:3000/react-query \r\nType \"the\" in the search box and hit enter\n\n### Current vs. Expected behavior\n\nThe transition is not respect, and the component suspends to the nearest Suspense boundary \n\n### Provide environment information\n\n```bash\nOperating System:\r\n  Platform: darwin\r\n  Arch: x64\r\n  Version: Darwin Kernel Version 23.4.0: Fri Mar 15 00:11:05 PDT 2024; root:xnu-10063.101.17~1/RELEASE_X86_64\r\n  Available memory (MB): 16384\r\n  Available CPU cores: 16\r\nBinaries:\r\n  Node: 20.10.0\r\n  npm: 10.2.3\r\n  Yarn: N/A\r\n  pnpm: 8.14.0\r\nRelevant Packages:\r\n  next: 14.2.3 // Latest available version is detected (14.2.3).\r\n  eslint-config-next: N/A\r\n  react: 19.0.0-beta-04b058868c-20240508\r\n  react-dom: 18.3.1\r\n  typescript: 5.4.5\r\nNext.js Config:\r\n  output: N/A\n```\n\n\n### Which area(s) are affected? (Select all that apply)\n\nNavigation\n\n### Which stage(s) are affected? (Select all that apply)\n\nnext dev (local), next build (local), next start (local), Vercel (Deployed)\n\n### Additional context\n\nThis is a crucial feature for shallow routing. I hope it sees its way in, soon! 🙏",
+      "labels": [
+        "bug",
+        "Linking and Navigating",
+        "locked"
+      ],
+      "state": "closed",
+      "createdAt": "2024-05-21T06:01:16Z",
+      "updatedAt": "2026-11-12T00:15:22Z",
+      "url": "https://github.com/vercel/next.js/issues/66016",
+      "author": "arackaf",
+      "commentsCount": 8
+    },
+    {
+      "number": 69125,
+      "title": "next/dynamic from external package causes hydration errors for combination of pages and app routers",
+      "body": "### Link to the code that reproduces this issue\n\nhttps://github.com/adanperez/nextjs-dynamic-hydration-error\n\n### To Reproduce\n\n- `pnpm run build`\r\n- `pnpm run start`\r\n- Go to http://localhost:3000/ and refresh the page a couple times\r\nYou will see the following Hydration errors in the console.\r\n\r\n```\r\nframework-5e252d5045bb7a0e.js:9 Uncaught Error: Minified React error #418; visit https://reactjs.org/docs/error-decoder.html?invariant=418 for the full message or use the non-minified dev environment for full errors and additional helpful warnings.\r\n  at ly (framework-5e252d5045bb7a0e.js:9:46791)\r\n  at framework-5e252d5045bb7a0e.js:9:99911\r\n  at oD (framework-5e252d5045bb7a0e.js:9:106131)\r\n  at oO (framework-5e252d5045bb7a0e.js:9:99079)\r\n  at framework-5e252d5045bb7a0e.js:9:98886\r\n  at oF (framework-5e252d5045bb7a0e.js:9:98893)\r\n  at oS (framework-5e252d5045bb7a0e.js:9:93932)\r\n  at x (framework-5e252d5045bb7a0e.js:33:1364)\r\n  at MessagePort.T (framework-5e252d5045bb7a0e.js:33:1894)\r\n\r\nframework-5e252d5045bb7a0e.js:9 Uncaught Error: Minified React error #423; visit https://reactjs.org/docs/error-decoder.html?invariant=423 for the full message or use the non-minified dev environment for full errors and additional helpful warnings.\r\n  at i (framework-5e252d5045bb7a0e.js:9:120721)\r\n  at oO (framework-5e252d5045bb7a0e.js:9:99019)\r\n  at framework-5e252d5045bb7a0e.js:9:98886\r\n  at oF (framework-5e252d5045bb7a0e.js:9:98893)\r\n  at ox (framework-5e252d5045bb7a0e.js:9:95645)\r\n  at oS (framework-5e252d5045bb7a0e.js:9:94200)\r\n  at x (framework-5e252d5045bb7a0e.js:33:1364)\r\n  at MessagePort.T (framework-5e252d5045bb7a0e.js:33:1894)\r\n```\r\n\n\n### Current vs. Expected behavior\n\n### Current\r\nCurrently we get hydration errors when using a `next/dynamic` component from an external package.\r\n\r\n### Expected\r\nWe do not expect to get hydration errors.\r\n\r\nIf you remove the `app` directory and rebuild and start the app, you will no longer see hydration errors. The combination of `pages` and `app` directories causes the hydration error.\n\n### Provide environment information\n\n```bash\nOperating System:\r\n  Platform: darwin\r\n  Arch: arm64\r\n  Version: Darwin Kernel Version 23.6.0: Mon Jul 29 21:14:30 PDT 2024; root:xnu-10063.141.2~1/RELEASE_ARM64_T6000\r\n  Available memory (MB): 32768\r\n  Available CPU cores: 10\r\nBinaries:\r\n  Node: 20.10.0\r\n  npm: 10.2.3\r\n  Yarn: N/A\r\n  pnpm: 9.4.0\r\nRelevant Packages:\r\n  next: 14.2.5 // Latest available version is detected (14.2.5).\r\n  eslint-config-next: 14.2.5\r\n  react: 18.3.1\r\n  react-dom: 18.3.1\r\n  typescript: 5.5.4\r\nNext.js Config:\r\n  output: N/A\n```\n\n\n### Which area(s) are affected? (Select all that apply)\n\nLazy Loading, Pages Router, Runtime\n\n### Which stage(s) are affected? (Select all that apply)\n\nnext build (local), next start (local)\n\n### Additional context\n\n_No response_",
+      "labels": [
+        "bug",
+        "Lazy Loading",
+        "Runtime",
+        "Pages Router",
+        "locked"
+      ],
+      "state": "closed",
+      "createdAt": "2024-08-21T02:26:01Z",
+      "updatedAt": "2026-11-11T12:08:44Z",
+      "url": "https://github.com/vercel/next.js/issues/69125",
+      "author": "adanperez",
+      "commentsCount": 3
+    },
+    {
+      "number": 67910,
+      "title": "Web workers do not work when runtime is edge",
+      "body": "### Link to the code that reproduces this issue\n\nhttps://github.com/jauniusmentimeter/reproduction-app\n\n### To Reproduce\n\n1. Start the application with next dev command\r\n2. Open the page http://localhost:3000\r\n3. The error \"document is not defined is returned from the server\"\r\n4. Open `app/page.tsx` and change runtime to `nodejs` instead of `edge`. The error is not returned anymore.\n\n### Current vs. Expected behavior\n\nWeb workers do not work when runtime is set to edge. They should work in the same way as on nodejs runtime, since they are running on the client.\n\n### Provide environment information\n\n```bash\nOperating System:\r\n  Platform: darwin\r\n  Arch: arm64\r\n  Version: Darwin Kernel Version 23.5.0: Wed May  1 20:14:38 PDT 2024; root:xnu-10063.121.3~5/RELEASE_ARM64_T6020\r\n  Available memory (MB): 16384\r\n  Available CPU cores: 10\r\nBinaries:\r\n  Node: 20.11.0\r\n  npm: 9.5.1\r\n  Yarn: 1.22.21\r\n  pnpm: 9.5.0\r\nRelevant Packages:\r\n  next: 15.0.0-canary.72 // Latest available version is detected (15.0.0-canary.72).\r\n  eslint-config-next: N/A\r\n  react: 19.0.0-rc.0\r\n  react-dom: 19.0.0-rc.0\r\n  typescript: 5.3.3\r\nNext.js Config:\r\n  output: N/A\n```\n\n\n### Which area(s) are affected? (Select all that apply)\n\nRuntime, Webpack\n\n### Which stage(s) are affected? (Select all that apply)\n\nnext dev (local), next build (local), next start (local), Vercel (Deployed)\n\n### Additional context\n\nFor some reason document is trying to be accessed on server environment when web worker code exist:\r\n<img width=\"1021\" alt=\"image\" src=\"https://github.com/user-attachments/assets/1f2f4d0d-b642-4308-a6ff-47c05894370f\">\r\nhere is the place in `.next/server/edge-runtime-webpack.js` that is failing:\r\n<img width=\"704\" alt=\"image\" src=\"https://github.com/user-attachments/assets/8312efc0-6373-48e6-af86-96d44c7b7921\">\r\n",
+      "labels": [
+        "bug",
+        "Webpack",
+        "Runtime",
+        "locked"
+      ],
+      "state": "closed",
+      "createdAt": "2024-07-18T14:37:37Z",
+      "updatedAt": "2026-11-10T12:07:59Z",
+      "url": "https://github.com/vercel/next.js/issues/67910",
+      "author": "jauniusmentimeter",
+      "commentsCount": 9
+    },
+    {
+      "number": 66572,
+      "title": "CJS module package code that contains \"typeof window === 'undefined'\" checks are not excluded from app router client builds",
+      "body": "### Link to the code that reproduces this issue\n\nhttps://github.com/adanperez/nextjs-cjs-package-bug\n\n### To Reproduce\n\n1. Start the application after installing. `yarn dev`\r\n2. Navigate to http://localhost:3000/cjs\n\n### Current vs. Expected behavior\n\nNext.js seems to be including server code when compiling the client code for the browser.\r\n\r\nFor a CJS module package used on an app router page, the Next.js build is ignoring the `typeof window === 'undefined'` check when compiling the client code.  In this case it is trying to add `node:` prefixed packages that `undici` is using.\r\nThe `undici` code should only be referenced  in the server code and not in the client code.\r\n\r\nYou will see the following node prefix import error if you go to http://localhost:3000/cjs where that package is being used.\r\n\r\n```\r\nBuild Error\r\nFailed to compile\r\n\r\nnode:assert\r\nModule build failed: UnhandledSchemeError: Reading from \"node:assert\" is not handled by plugins (Unhandled scheme).\r\nWebpack supports \"data:\" and \"file:\" URIs by default.\r\nYou may need an additional plugin to handle \"node:\" URIs.\r\n```\r\n\r\nIf you have that samne CJS module package code local to the project in the `src` directory, it will work as expected. \r\n It will not include the `undici` code path. See http://localhost:3000/local. (you may have to restart the app if you triggered the bug from the other link)\n\n### Provide environment information\n\n```bash\nOperating System:\r\n  Platform: darwin\r\n  Arch: arm64\r\n  Version: Darwin Kernel Version 23.4.0: Fri Mar 15 00:10:42 PDT 2024; root:xnu-10063.101.17~1/RELEASE_ARM64_T6000\r\n  Available memory (MB): 32768\r\n  Available CPU cores: 10\r\nBinaries:\r\n  Node: 20.12.2\r\n  npm: 10.5.0\r\n  Yarn: 1.22.19\r\n  pnpm: 8.15.1\r\nRelevant Packages:\r\n  next: 14.3.0-canary.65\r\n  eslint-config-next: 14.2.3\r\n  react: 18.3.1\r\n  react-dom: 18.3.1\r\n  typescript: 5.4.5\r\nNext.js Config:\r\n  output: N/A\n```\n\n\n### Which area(s) are affected? (Select all that apply)\n\nSWC, Webpack\n\n### Which stage(s) are affected? (Select all that apply)\n\nnext dev (local), next build (local)\n\n### Additional context\n\nI've also tested on Next.js [v15.0.0-canary.12](https://github.com/vercel/next.js/releases/tag/v15.0.0-canary.12) with latest React 19 RC which yields the same error.",
+      "labels": [
+        "bug",
+        "SWC",
+        "Webpack",
+        "locked"
+      ],
+      "state": "closed",
+      "createdAt": "2024-06-05T18:44:38Z",
+      "updatedAt": "2026-11-02T12:09:15Z",
+      "url": "https://github.com/vercel/next.js/issues/66572",
+      "author": "adanperez",
+      "commentsCount": 4
+    },
+    {
+      "number": 99771,
+      "title": "`@next/codemod agents-md`: docs `root` is relative to the cwd, not to the `--output` file (breaks monorepos)",
+      "body": "### Link to the code that reproduces this issue\n\nhttps://github.com/Stanzilla/next-agents-md-monorepo-repro\n\n### To Reproduce\n\nThe reproduction is a pnpm workspace. `next@16.4.0` is a dependency of `apps/web` only, and `AGENTS.md` is at the repo root:\n\n```\nAGENTS.md\npnpm-workspace.yaml\napps/web/package.json   # depends on next@16.4.0\n```\n\n1. `pnpm install`\n2. From the app: `cd apps/web && npx @next/codemod@16.4.0 agents-md --output ../../AGENTS.md`\n3. Reset `AGENTS.md`, then from the repo root: `npx @next/codemod@16.4.0 agents-md --output AGENTS.md`\n\n### Current vs. Expected behavior\n\n**Step 2 (from the app).** The codemod logs `Using the docs bundled with Next.js 16.4.0 at ./node_modules/next/dist/docs` and writes `root: ./node_modules/next/dist/docs` into the root `AGENTS.md`. That path is relative to `apps/web`, the cwd. From the directory of `AGENTS.md` it does not exist, so every path in the index is broken.\n\n**Step 3 (from the repo root).** `next` is not visible from the root, so the codemod downloads a second copy of the docs into `.next-docs` and adds it to `.gitignore`. The docs that ship with the installed `next` are not used.\n\nExpected: the `root` is relative to the directory of the `--output` file. Step 2 would then write `root: ./apps/web/node_modules/next/dist/docs`.\n\nThe `agentRules` block that `next dev` writes already uses this convention. It tells agents to read `node_modules/next/dist/docs/` \"resolved from this file's directory\" and notes that \"in monorepos the `next` package may not be visible from the repo root\". `agentRules` writes `AGENTS.md` next to the app, so it does not help a monorepo that keeps one `AGENTS.md` at the root, which agents started at the root read. For that layout the codemod is the only tool, and it cannot produce a working root.\n\nSuggested fix: in `packages/next-codemod/bin/agents-md.ts`, pass `path.dirname(agentsMdPath)` instead of `cwd` as the base for `getBundledDocsLinkPath`. Today it is `getBundledDocsLinkPath(cwd, bundledDocs.docsPath)`, and the conventional-path shortcut in `lib/agents-md.ts` returns `./node_modules/next/dist/docs` whenever that path exists under `cwd`. Both the shortcut check and the `path.relative` call need the output directory as their base, while `getBundledDocsInfo(cwd)` keeps resolving `next` from `cwd`. Optionally, a `--cwd <dir>` flag, or resolving `next` from workspace packages, would let step 3 use the bundled docs too.\n\nThe code on `canary` is the same as in the published `@next/codemod@16.4.0`.\n\n### Provide environment information\n\n```bash\nOperating System:\n  Platform: darwin\n  Arch: arm64\nBinaries:\n  Node: 24.21.0\n  pnpm: 10.18.0\nRelevant Packages:\n  next: 16.4.0\n  @next/codemod: 16.4.0\n  react: 19.2.0\n  react-dom: 19.2.0\n```\n\n### Which area(s) are affected? (Select all that apply)\n\nNot sure\n\n### Which stage(s) are affected? (Select all that apply)\n\nNone of the listed stages. The bug is in the `@next/codemod agents-md` CLI.\n\n### Additional context\n\nFound while upgrading a pnpm and Nx monorepo to 16.4.0. pnpm uses isolated `node_modules`, so `next` is not hoisted to the root. With a hoisted layout, step 3 would work, but step 2 would still write a root that is relative to the cwd.\n\n---\n\nWritten by an agent (Claude Code, claude-opus-5-5).\n",
+      "labels": [
+        "bug",
+        "locked"
+      ],
+      "state": "closed",
+      "createdAt": "2026-10-07T07:26:21Z",
+      "updatedAt": "2026-10-26T13:36:39Z",
+      "url": "https://github.com/vercel/next.js/issues/99771",
+      "author": "Stanzilla",
+      "commentsCount": 3
+    },
+    {
+      "number": 73085,
+      "title": "Inconsistent behavior of `usePathname` with static rendering during build",
+      "body": "### Link to the code that reproduces this issue\r\n\r\nhttps://github.com/amannn/nextjs-bug-repro-usepathnamessg/commit/c6b084df43e08a9b043548fb577be8db5f059bde\r\n\r\n### To Reproduce\r\n\r\nCompare the output of `usePathname` in development vs during the static prerender when accessing the route `/test` which uses a rewrite in the middleware.\r\n\r\n### Current vs. Expected behavior\r\n\r\n`usePathname` seems to pick up a request-time pathname from a middleware rewrite. However, as this information is not available during a static build, `usePathname` will return a different value in this case. Then again, when running the app in production, `usePathname` will return the pathname that's displayed in the browser (i.e. after a rewrite), but only on the client side.\r\n\r\nIn the reproduction this leads to a text content mismatch, but more generally this breaks a dev/prod guarantee. I'd expect a static prerender to only be a performance optimization and not to change application logic.\r\n\r\nI guess some unification would be necessary here.\r\n\r\nNote that this only applies for static prerendering, if you use SSR in production then the behavior is the same as in dev.\r\n\r\nA more real world use case where this behavior was encountered: https://github.com/amannn/next-intl/issues/1568\r\n\r\n### Provide environment information\r\n\r\n```bash\r\nOperating System:\r\n  Platform: darwin\r\n  Arch: x64\r\n  Version: Darwin Kernel Version 23.6.0: Mon Jul 29 21:13:00 PDT 2024; root:xnu-10063.141.2~1/RELEASE_X86_64\r\n  Available memory (MB): 16384\r\n  Available CPU cores: 12\r\nBinaries:\r\n  Node: 20.11.1\r\n  npm: 10.2.4\r\n  Yarn: 1.22.22\r\n  pnpm: 9.14.2\r\nRelevant Packages:\r\n  next: 15.0.4-canary.23 // Latest available version is detected (15.0.4-canary.23).\r\n  eslint-config-next: 15.0.4-canary.23\r\n  react: 19.0.0-rc-380f5d67-20241113\r\n  react-dom: 19.0.0-rc-380f5d67-20241113\r\n  typescript: 5.6.3\r\nNext.js Config:\r\n  output: N/A\r\n```\r\n\r\n\r\n### Which area(s) are affected? (Select all that apply)\r\n\r\nMiddleware\r\n\r\n### Which stage(s) are affected? (Select all that apply)\r\n\r\nnext dev (local), next build (local), next start (local)\r\n\r\n### Additional context\r\n\r\nMaybe a hook like `useInternalPathname()` (naming TBD) could help that always reliably returns the pathname that renders in Next.js, regardless of any rewrites—essentially matching the directory structure in `src/app`.",
+      "labels": [
+        "bug",
+        "Middleware",
+        "locked"
+      ],
+      "state": "closed",
+      "createdAt": "2024-11-22T09:39:14Z",
+      "updatedAt": "2026-09-19T00:24:55Z",
+      "url": "https://github.com/vercel/next.js/issues/73085",
+      "author": "amannn",
+      "commentsCount": 11
+    },
+    {
+      "number": 69222,
+      "title": "`useSearchParams` and `usePathname` do not retain original values when an intercepting route is open",
+      "body": "### Link to the code that reproduces this issue\n\nhttps://github.com/ali-idrizi/next-intercepting-routes-hooks-reproduction\n\n### To Reproduce\n\n1. `next dev`\r\n2. Click the link in the homepage\r\n3. Notice all values are correct:\r\n    ```\r\n    Props params: {\"slug\":\"some-exmaple-blog-page\"}\r\n    useParams: {\"slug\":\"some-exmaple-blog-page\"}\r\n    usePathname: /blog/some-exmaple-blog-page\r\n    useSearchParams: {\"query\":\"test\"}\r\n    ````\r\n4. Click the link in the page which renders a  `<dialog>` through intercepting routes\r\n5. Under the dialog, notice correct values for props params and `useParams`, but not for `usePathname` and `useSearchParams`:\r\n    ```\r\n    Props params: {\"slug\":\"some-exmaple-blog-page\"}\r\n    useParams: {\"slug\":\"some-exmaple-blog-page\"}\r\n    usePathname: /about\r\n    useSearchParams: {}\r\n    ```\r\n\r\n\r\nhttps://github.com/user-attachments/assets/6d5b74a5-3a3c-4fc1-9cc3-85edbeb58f8b\n\n### Current vs. Expected behavior\n\nOpening an intercepting route should not affect the router of the original page. Currently, only the `params` prop and the `useParams` hook correctly retain the values.\r\n\r\nThe values of `usePathname` and `useSearchParams` however are lost. If the page is running conditional logic (similar to the example), then opening an intercepting route changes the content under the dialog.\r\n\r\nThe issue is also present in the latest canary with React 19.\n\n### Provide environment information\n\n```bash\nOperating System:\r\n  Platform: linux\r\n  Arch: x64\r\n  Version: #1 SMP Thu Oct 5 21:02:42 UTC 2023\r\n  Available memory (MB): 38098\r\n  Available CPU cores: 24\r\nBinaries:\r\n  Node: 20.10.0\r\n  npm: 10.2.3\r\n  Yarn: N/A\r\n  pnpm: 8.15.1\r\nRelevant Packages:\r\n  next: 14.2.6 // Latest available version is detected (14.2.6).\r\n  eslint-config-next: N/A\r\n  react: 18.3.1\r\n  react-dom: 18.3.1\r\n  typescript: 5.5.4\r\nNext.js Config:\r\n  output: N/A\n```\n\n\n### Which area(s) are affected? (Select all that apply)\n\nNavigation\n\n### Which stage(s) are affected? (Select all that apply)\n\nnext dev (local), next start (local)\n\n### Additional context\n\n_No response_",
+      "labels": [
+        "bug",
+        "Linking and Navigating",
+        "locked"
+      ],
+      "state": "closed",
+      "createdAt": "2024-08-23T12:33:45Z",
+      "updatedAt": "2026-09-19T00:24:52Z",
+      "url": "https://github.com/vercel/next.js/issues/69222",
+      "author": "ali-idrizi",
+      "commentsCount": 7
+    },
+    {
+      "number": 80665,
+      "title": "Docs: how to enable turbopack's polling feature for the file watcher?",
+      "body": "### What is the documentation issue?\n\nBased on #69684 / #68255, I believe that the Turbopack incremental builder should be able to detect file changes in Docker containers + WSL2.\n\nHowever, I couldn't find [any doc explaining how to actually use it.](https://nextjs.org/docs/app/api-reference/turbopack#module-resolution) :-(\n\nIs it ready for public use?\n\n### Is there any context that might help us understand?\n\nI'm using next.js in Docker + WSL2 and tried to use `next dev --turbopack` but noticed that it won't detect source file changes unless I remove the `--turbopack` option.\nSee issue #68255 for more context about this particular issue when watching files in this scenario.\n\n### Does the docs page already exist? Please link to it.\n\nhttps://nextjs.org/docs/app/api-reference/turbopack#module-resolution",
+      "labels": [
+        "Turbopack",
+        "locked",
+        "Improvement"
+      ],
+      "state": "closed",
+      "createdAt": "2025-06-18T19:19:06Z",
+      "updatedAt": "2026-09-16T12:13:56Z",
+      "url": "https://github.com/vercel/next.js/issues/80665",
+      "author": "kayhadrin",
+      "commentsCount": 19
+    },
+    {
+      "number": 61156,
+      "title": "Docs: missing localization configuration for default language",
+      "body": "### What is the improvement or update you wish to see?\n\nHi there,  \r\n\r\nSo I noticed while adopting internationalization that some docs are not yet completly written out yet. So on the pages router there is been said (about routes): \r\n<img width=\"1035\" alt=\"image\" src=\"https://github.com/vercel/next.js/assets/4742816/d5a3340e-9cb9-497a-b287-0064dc1b41a1\">\r\n\r\nNow I am working on the App Router and I notice that there is not actually a clear solution mentioned for the same support:\r\n<img width=\"979\" alt=\"image\" src=\"https://github.com/vercel/next.js/assets/4742816/b8c498ce-b9bf-48dc-bcff-6cb9749eef72\">\r\n\r\nI'm looking for the right configuration so that the following routes are resolved:\r\n\r\n**/contact \r\n/en/contact\r\n/nl/contact\r\n/blog/...slug\r\n/en/blog/...slug\r\n/nl/blog/...slug**\r\n\r\nThe solutions mentioned on the page just redirect everyone if there is not a valid language key..\r\n\r\nFor now i just followed the instructions on the app router over here: \r\nhttps://nextjs.org/docs/app/building-your-application/routing/internationalization\r\n\r\nBut I can't get this to ship because I dont want to risk google search impact. If i need to redirect everyone to a new page, that could harm the search score..\r\n\r\nOr perhaps is this not an option anymore? on the app router?\n\n### Is there any context that might help us understand?\n\nMissing information about adopting Internationalization\n\n### Does the docs page already exist? Please link to it.\n\nhttps://nextjs.org/docs/app/building-your-application/routing/internationalization",
+      "labels": [
+        "locked",
+        "Improvement"
+      ],
+      "state": "closed",
+      "createdAt": "2024-01-25T15:45:42Z",
+      "updatedAt": "2026-09-11T00:25:45Z",
+      "url": "https://github.com/vercel/next.js/issues/61156",
+      "author": "BartJanvanAssen",
+      "commentsCount": 2
+    },
+    {
+      "number": 82387,
+      "title": "Docs: Breaking changes in res.setHeader() timing behavior with handle(req, res) in custom servers (Next.js 13/14+)",
+      "body": "### What is the documentation issue?\n\nHi team! 👋 \nFirst off, thank you for the amazing work on Next.js! it’s been a joy to use and continually improves with each release.\n\nWhile upgrading from Next.js 12 to 14 in a project that uses a custom Fastify server, I noticed a subtle behavior change that wasn’t obvious from the migration guide or release notes:\n\n### ❌ No longer works in Next.js 14 \n```ts\n// works in Next.js 12\nserve.all('/*', async (req, reply) => {\n  await handle(req.raw, reply.raw)\n\n  reply.raw.setHeader('Set-Cookie', 'sessionId=abc123; Max-Age=2592000')\n\n  reply.hijack()\n})\n```\n\n### ✅ Works in Next.js 14\n```ts\nserve.all('/*', async (req, reply) => {\n  reply.raw.setHeader('Set-Cookie', 'sessionId=abc123; Max-Age=2592000')\n\n  await handle(req.raw, reply.raw)\n\n  reply.hijack()\n})\n```\n\nAfter some digging, I realized that handle() now likely begins streaming the response immediately, which means the headers must be set beforehand. This makes sense from an implementation perspective, but it might catch developers like us off guard, especially if they’re migrating custom server setups from v12.\n\nWould it be possible to add a note about this to the [Next.js 14 release notes](https://nextjs.org/blog/next-14) or [custom server documentation](https://nextjs.org/docs/pages/building-your-application/routing/custom-server)? Even a short warning that res.setHeader() must come before handle() would go a long way for those using Fastify or Express with Next.js.\n\nThank you again for your hard work and time 🙏\n\n### Is there any context that might help us understand?\n\n### Environment\n\n- Next.js: 14.2.14\n- Server: Fastify 4.11.0 (custom server)\n- Runtime: Node 20.18.0\n- Reproducible: Yes, with minimal custom server setup\n\n### Does the docs page already exist? Please link to it.\n\nhttps://nextjs.org/blog/next-14",
+      "labels": [
+        "locked",
+        "Improvement"
+      ],
+      "state": "closed",
+      "createdAt": "2025-08-06T00:47:11Z",
+      "updatedAt": "2026-09-08T12:15:14Z",
+      "url": "https://github.com/vercel/next.js/issues/82387",
+      "author": "quicksilversel",
+      "commentsCount": 2
+    },
+    {
+      "number": 53734,
+      "title": "Docs: dynamic segments pollute query params",
+      "body": "### What is the improvement or update you wish to see?\n\n`/my-path/[param].tsx` blocks Next.js users from using `param` as a query parameter. \r\n\r\nWhen visiting `/my-path/test?param=123` you would expect `useRouter().query.param` to be `123`.\r\nInstead the dynamic segment has precedence and `useRouter().query.param` returns `test`.\r\n\r\nThis caveat should be documented somewhere here:\r\nhttps://nextjs.org/docs/pages/building-your-application/routing/dynamic-routes\r\nhttps://nextjs.org/docs/pages/api-reference/functions/use-router\r\n\r\nIdeally segment params and query params would be separated (as is the case in getServerSideProps, `params` vs `query`, + `query` should not contain the segment params).\r\n\r\n\r\n\r\n\r\n\n\n### Is there any context that might help us understand?\n\n-\n\n### Does the docs page already exist? Please link to it.\n\nhttps://nextjs.org/docs/pages/building-your-application/routing/dynamic-routes",
+      "labels": [
+        "locked",
+        "Improvement"
+      ],
+      "state": "closed",
+      "createdAt": "2023-08-08T13:39:46Z",
+      "updatedAt": "2026-09-08T00:27:06Z",
+      "url": "https://github.com/vercel/next.js/issues/53734",
+      "author": "MarkusWendorf",
+      "commentsCount": 3
+    },
+    {
+      "number": 77598,
+      "title": "Docs: async rewrites examples are not async",
+      "body": "### What is the documentation issue?\n\nPer https://github.com/vercel/next.js/blob/a41152ef1167897840370a5d5000f59b24bb35a8/docs/01-app/04-api-reference/05-config/01-next-config-js/rewrites.mdx?plain=1#L39 and the type definition (https://github.com/vercel/next.js/blob/a41152ef1167897840370a5d5000f59b24bb35a8/packages/next/src/server/config-shared.ts#L727), `rewrites` is an async function. The examples, however, neither `await` anything, nor explicitly return a promise.\n\nJavaScript of course wraps the return value in a promise, so this works, but it may be considered bad form. And some of us have our linters turned up to 11.\n\n### Is there any context that might help us understand?\n\nI ran an automated installation script for PostHog, which added this configuration and produced an eslint failure, and that led me to noticing this in the Next.js documentation.\n\n![Image](https://github.com/user-attachments/assets/9b707ede-1e49-40ec-b73c-653b2be20ebc)\n\nI know that it's trivial to work around and I have done so, but I thought it might be worth considering changing the docs.\n\n### Does the docs page already exist? Please link to it.\n\nhttps://nextjs.org/docs/app/api-reference/config/next-config-js/rewrites",
+      "labels": [
+        "locked",
+        "Improvement"
+      ],
+      "state": "closed",
+      "createdAt": "2025-03-28T22:18:35Z",
+      "updatedAt": "2026-09-07T00:28:09Z",
+      "url": "https://github.com/vercel/next.js/issues/77598",
+      "author": "masto",
+      "commentsCount": 7
+    },
+    {
+      "number": 83324,
+      "title": "docs: Consequences of using a Custom Server",
+      "body": "\n### Discussed in https://github.com/vercel/next.js/discussions/83320\n\n<div type='discussions-op-text'>\n\n<sup>Originally posted by **tobiaspickel** September  2, 2025</sup>\n### Summary\n\nHi, there we are currently evaluating implementing a custom server but I do find the docs a bit fuzzy. \n```\nA custom server will remove important performance optimizations, like [Automatic Static Optimization](https://nextjs.org/docs/pages/building-your-application/rendering/automatic-static-optimization).\n```\nIt states that it will remove important performance optimizations. \nI'd like to know what the consequences are in detail. \nWe will be using the app router so optimizations in pages router do not really affect us.\nBut I'd like to know what issues may pop up 😓. \n\n### Additional information\n\nEven if there are no other implications to be found, etc, I'll explore the question. The level of detail might vary though.\n\n### Example\n\nhttps://nextjs.org/docs/app/guides/custom-server</div>",
+      "labels": [
+        "locked",
+        "Improvement"
+      ],
+      "state": "closed",
+      "createdAt": "2025-09-02T07:42:13Z",
+      "updatedAt": "2026-09-07T00:28:06Z",
+      "url": "https://github.com/vercel/next.js/issues/83324",
+      "author": "icyJoseph",
+      "commentsCount": 2
+    },
+    {
+      "number": 74012,
+      "title": "Docs: Contradiction in caching",
+      "body": "### What is the documentation issue?\n\nIn the image in section https://nextjs.org/docs/app/building-your-application/caching#static-and-dynamic-rendering,\r\nIt shows that for dynamic routes during subsequent visits the page will come from router cache, but this is not the case, by default dynamic pages are not cached by router cache. \n\n### Is there any context that might help us understand?\n\nsee above\n\n### Does the docs page already exist? Please link to it.\n\n_No response_",
+      "labels": [
+        "locked",
+        "Improvement"
+      ],
+      "state": "closed",
+      "createdAt": "2024-12-17T04:57:30Z",
+      "updatedAt": "2026-09-06T12:13:48Z",
+      "url": "https://github.com/vercel/next.js/issues/74012",
+      "author": "a89529294",
+      "commentsCount": 2
+    },
+    {
+      "number": 76998,
+      "title": "Docs: Next 14 Installation Uses @Latest",
+      "body": "### What is the documentation issue?\n\nThe Installation Docs for Next.js  are misleading here:\n\n![Image](https://github.com/user-attachments/assets/363a3278-ea07-4df9-b214-70b4e14c66ae)\n\n### Is there any context that might help us understand?\n\nAs a developer who does not want to use React 19 or Next 15 will selected Next 14.x.x in the selector, but then the installation code snippet will still read `npx create-next-app@latest` which will install React 19 by default. \nThis is a bug in the docs in my opinion - it would be great to have the installation script in alignment with the version of the docs a developer is choosing to read.\n\n### Does the docs page already exist? Please link to it.\n\nhttps://nextjs.org/docs/14/getting-started/installation",
+      "labels": [
+        "locked",
+        "Improvement"
+      ],
+      "state": "closed",
+      "createdAt": "2025-03-11T21:32:16Z",
+      "updatedAt": "2026-09-05T12:12:06Z",
+      "url": "https://github.com/vercel/next.js/issues/76998",
+      "author": "bytesofconnor",
+      "commentsCount": 5
+    },
+    {
+      "number": 77343,
+      "title": "Docs: Incorrect headers() usage in the Content Security Policy example repository",
+      "body": "### What is the documentation issue?\n\nHello,\n\nWhile following the [\"Content Security Policy\"](https://nextjs.org/docs/app/building-your-application/configuring/content-security-policy) documentation, I cloned the linked [example repository](https://github.com/vercel/next.js/blob/canary/examples/with-strict-csp/app/page.js). However, when running `yarn dev`, I encountered an error due to the way headers() is called.\n\nThe current implementation in the example repository is:\n```ts\nconst nonce = headers().get(\"x-nonce\");  \n```\n\nHowever, this leads to an error because headers() is an async function. The correct approach should be:\n```ts\nconst nonce = (await headers()).get(\"x-nonce\");  \n```\n\nIt would be great to have it updated to avoid confusion for other developers.\n\n![Image](https://github.com/user-attachments/assets/7e134fb7-7cd1-4c42-b612-13d41a74caf8)\n\n### Is there any context that might help us understand?\n\nThe issue is specifically in the file: `next.js/examples/with-strict-csp/app/page.js`\n\n### Does the docs page already exist? Please link to it.\n\nhttps://nextjs.org/docs/app/building-your-application/configuring/content-security-policy",
+      "labels": [
+        "locked",
+        "Improvement"
+      ],
+      "state": "closed",
+      "createdAt": "2025-03-20T16:51:43Z",
+      "updatedAt": "2026-09-04T12:16:02Z",
+      "url": "https://github.com/vercel/next.js/issues/77343",
+      "author": "diegocrivelaro",
+      "commentsCount": 2
+    },
+    {
+      "number": 75709,
+      "title": "Docs: Authentication docs still refer to `useFormState`",
+      "body": "### What is the documentation issue?\n\nThe [authentication](https://nextjs.org/docs/app/building-your-application/authentication) docs still refer to the `useFormState` hook, which has since been renamed to `useActionState`.\n\n### Is there any context that might help us understand?\n\nIt's visible in this image near the top:\n\n![Image](https://github.com/user-attachments/assets/0778157c-e911-4a6a-819a-ceaa64f6feb5)\n\nThis is the file in the repo: https://github.com/vercel/next.js/blob/canary/docs/01-app/03-building-your-application/09-authentication/index.mdx\n\n### Does the docs page already exist? Please link to it.\n\nhttps://nextjs.org/docs/app/building-your-application/authentication",
+      "labels": [
+        "locked",
+        "Improvement"
+      ],
+      "state": "closed",
+      "createdAt": "2025-02-05T20:09:40Z",
+      "updatedAt": "2026-09-03T12:15:29Z",
+      "url": "https://github.com/vercel/next.js/issues/75709",
+      "author": "mintydev789",
+      "commentsCount": 3
+    }
+  ]
+}

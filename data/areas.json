@@ -1,0 +1,188 @@
+{
+  "snapshotDate": "2026-12-03",
+  "source": "GitHub connector, fetched 2026-12-03",
+  "count": 45,
+  "note": "Feature-area label vocabulary for the classifier. Labels are from the repo's 89-label list (fetched 2026-12-03); kind, bot/process, doc-subtype, diagnostic-artifact and PR/CI labels are excluded by rule — see collector script. Empty description means the repo label carries none.",
+  "areas": [
+    {
+      "name": "After",
+      "description": "Related to the after() function."
+    },
+    {
+      "name": "CSS",
+      "description": "Related to CSS."
+    },
+    {
+      "name": "Cache Components",
+      "description": "Related to the `cacheComponents`, `useCache`, or `ppr` experimental flags."
+    },
+    {
+      "name": "Connection",
+      "description": "Related to the connection() function."
+    },
+    {
+      "name": "Cookies",
+      "description": "Related to the async cookies() function."
+    },
+    {
+      "name": "Draft Mode",
+      "description": "Related to Draft Mode."
+    },
+    {
+      "name": "Dynamic Routes",
+      "description": "Related to dynamic routes."
+    },
+    {
+      "name": "Error Handling",
+      "description": "Related to handling errors (e.g., error.tsx, global-error.tsx)."
+    },
+    {
+      "name": "Error Overlay",
+      "description": "Related to Next.js's error overlay."
+    },
+    {
+      "name": "Font (next/font)",
+      "description": "Related to Next.js Font Optimization."
+    },
+    {
+      "name": "Form (next/form)",
+      "description": "Related to the Next.js Forms."
+    },
+    {
+      "name": "Headers",
+      "description": "Related to the async headers() function."
+    },
+    {
+      "name": "Image (next/image)",
+      "description": "Related to Next.js Image Optimization."
+    },
+    {
+      "name": "Instrumentation",
+      "description": "Related to Next.js Instrumentation."
+    },
+    {
+      "name": "Internationalization (i18n)",
+      "description": "Related to Internationalization with Next.js."
+    },
+    {
+      "name": "Lazy Loading",
+      "description": "Related to Next.js Lazy Loading (e.g., next/dynamic or React.lazy)."
+    },
+    {
+      "name": "Linking and Navigating",
+      "description": "Related to Next.js linking (e.g., <Link>) and navigation."
+    },
+    {
+      "name": "Linting",
+      "description": "Related to `next lint` or ESLint with Next.js."
+    },
+    {
+      "name": "Loading UI and Streaming",
+      "description": "Related to loading UI (loading.tsx) and streaming."
+    },
+    {
+      "name": "Markdown (MDX)",
+      "description": "Related to Markdown with Next.js."
+    },
+    {
+      "name": "Metadata",
+      "description": "Related to Next.js' Metadata API."
+    },
+    {
+      "name": "Middleware",
+      "description": "Related to Next.js Middleware."
+    },
+    {
+      "name": "Module Resolution",
+      "description": "Module resolution (CJS / ESM, module resolving)."
+    },
+    {
+      "name": "Not Found",
+      "description": "Related to the not-found.tsx file or the notFound() function."
+    },
+    {
+      "name": "Output",
+      "description": "Related to the the output configuration option."
+    },
+    {
+      "name": "Pages Router",
+      "description": "Related to Pages Router."
+    },
+    {
+      "name": "Parallel & Intercepting Routes",
+      "description": "Related to Parallel and/or Intercepting routes."
+    },
+    {
+      "name": "Performance",
+      "description": "Anything with regards to Next.js performance."
+    },
+    {
+      "name": "React",
+      "description": "Related to React."
+    },
+    {
+      "name": "Redirects",
+      "description": "Related to redirecting."
+    },
+    {
+      "name": "Root params",
+      "description": ""
+    },
+    {
+      "name": "Route Groups",
+      "description": "Related to Route Groups."
+    },
+    {
+      "name": "Route Handlers",
+      "description": "Related to Route Handlers."
+    },
+    {
+      "name": "Rspack",
+      "description": ""
+    },
+    {
+      "name": "Runtime",
+      "description": "Related to Node.js or Edge Runtime with Next.js."
+    },
+    {
+      "name": "SWC",
+      "description": "Related to minification/transpilation in Next.js."
+    },
+    {
+      "name": "Script (next/script)",
+      "description": "Related to Next.js Script Optimization."
+    },
+    {
+      "name": "Server Actions",
+      "description": "Related to Server Actions."
+    },
+    {
+      "name": "Testing",
+      "description": "Related to testing with Next.js."
+    },
+    {
+      "name": "Turbopack",
+      "description": "Related to Turbopack with Next.js."
+    },
+    {
+      "name": "TypeScript",
+      "description": "Related to types with Next.js."
+    },
+    {
+      "name": "Upstream",
+      "description": "Related to using Next.js with a third-party dependency. (e.g., React, UI/icon libraries, etc.)."
+    },
+    {
+      "name": "Webpack",
+      "description": "Related to Webpack with Next.js."
+    },
+    {
+      "name": "adapters",
+      "description": "Issues related specifically to deployment adapters"
+    },
+    {
+      "name": "create-next-app",
+      "description": "Related to our CLI tool for quickly starting a new Next.js application."
+    }
+  ]
+}

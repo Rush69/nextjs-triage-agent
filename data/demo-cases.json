@@ -1,0 +1,573 @@
+{
+  "snapshotDate": "2026-12-03",
+  "source": "GitHub connector, fetched 2026-12-03",
+  "count": 3,
+  "notes": "Case 1 (#102502, created 2026-11-27) is a fresh open Turbopack issue filed via the bug-report template with a hosted reproduction repo and steps; the maintainer-applied `bug` label had not landed yet at snapshot time (kind labels lag filing by days-weeks; only 5 open issues carry both Turbopack+bug, newest from Apr 2026). Its body names PR #97770 as the suspected regressor; ciContext carries that PR's check runs. Case 2 (#78446) is the SOLE open issue carrying the Documentation label at snapshot time, tracked by the Docs team (linear: docs, DOC-4877). It is a standalone-output report (Apr 2025, last updated Apr 2026): the reporter expects server.js at the standalone root and the nested monorepo path may be intended behaviour or a docs gap — the needs-info move is to ask the reporter/Docs team before classifying it as a bug. No open issue carries any 'please *' needs-info label at snapshot (all four checked via search AND list_issues: 0 open), and all 34 open issues created in the last 14 days use the bug template with a repro link, so no fresher missing-repro issue exists. Case 3 (#85475) is the freshest substantive open Improvement (2025-10-28): a feature request to run cached functions in proxy.ts (Middleware/Runtime/Cache Components). The newest open Improvement overall (#92748, Apr 2026) is a blog-RSS docs item, so #85475 was chosen as the routing-path demo instead.",
+  "cases": [
+    {
+      "kind": "triage-bug",
+      "number": 102502,
+      "title": "Turbopack drops instrumentation-client top-level code when package.json declares sideEffects (regression in 16.4)",
+      "body": "### Link to the code that reproduces this issue\n\nhttps://github.com/itsUndefined/next-instrumentation-client-sideeffects-repro\n\n### To Reproduce\n\n1. Clone the reproduction and run `npm install`.\n2. Run `npx next build` (Turbopack, the default).\n3. Run `grep -l INSTRUMENTATION_CLIENT_BODY_RAN .next/static/chunks/*.js`.\n\n`instrumentation-client.ts` runs code at the top level and re-exports `onRouterTransitionStart` from another module:\n\n```ts\n;(globalThis as { __instrumentationClientRan?: boolean }).__instrumentationClientRan = true\nconsole.log('INSTRUMENTATION_CLIENT_BODY_RAN')\n\nexport { onRouterTransitionStart } from './routerHooks'\n```\n\n`package.json` declares `\"sideEffects\": [\"**/*.css\"]`.\n\n### Current vs. Expected behavior\n\nCurrent: on 16.4.x no client chunk contains the top-level code, so the code that `instrumentation-client` exists to run never runs in the browser. The build gives no warning. (In the production app where we hit this, the bundled module kept only its `onRouterTransitionStart` re-export.)\n\nExpected: the whole `instrumentation-client` module runs on the client, as it did up to 16.3.5. The file is an entry the framework loads for its side effects, so the package's `sideEffects` declaration shouldn't remove its body.\n\nThe body is kept when any one of these changes:\n- Next.js 16.3.5 instead of 16.4.6.\n- The `sideEffects` field is removed from `package.json`.\n- `./instrumentation-client.ts` is added to `sideEffects`.\n- The re-export becomes a local export.\n- The build uses webpack (`next build --webpack`).\n\nThis is how monitoring SDKs are set up: Sentry's documented `instrumentation-client.ts` calls `Sentry.init()` and re-exports `captureRouterTransitionStart as onRouterTransitionStart`. In a production app with `\"sideEffects\": [\"**/*.css\"]`, browser error reporting stopped silently after upgrading from 16.3.5 to 16.4.3.\n\n### Provide environment information\n\n```bash\nOperating System:\n  Platform: darwin\n  Arch: arm64\n  Version: Darwin Kernel Version 27.2.0\n  Available memory (MB): 16384\n  Available CPU cores: 10\nBinaries:\n  Node: 24.13.0\n  npm: 11.6.2\n  Yarn: 1.22.22\n  pnpm: 12.8.1\nRelevant Packages:\n  next: 16.4.6 // Latest available version is detected (16.4.6).\n  eslint-config-next: N/A\n  react: 19.2.0\n  react-dom: 19.2.0\n  typescript: 7.0.2\nNext.js Config:\n  output: N/A\n```\n\n### Which area(s) are affected? (Select all that apply)\n\nInstrumentation, Turbopack, Pages Router\n\n### Which stage(s) are affected? (Select all that apply)\n\nnext build (local), Vercel (Deployed)\n\n### Additional context\n\nBisected on canaries: 16.4.0-canary.38 keeps the body, 16.4.0-canary.40 drops it (we couldn't build canary.39). The change in that window is #97770 (\"Turbopack: mangle exports behind an escaping namespace via the facade\"). It turns the facade's reference to the module body into an evaluation-only reference, and its code comment notes that `BindingUsageInfo` prunes that reference when the target looks side-effect free, as a `sideEffects` declaration makes it. Before, the reference carried `// TODO skip if side effect free and no local exports`, and the body was always kept.\n\nWorkaround: add `./instrumentation-client.ts` to `sideEffects`, or remove the field.",
+      "labels": [
+        "Turbopack",
+        "Pages Router",
+        "Instrumentation"
+      ],
+      "url": "https://github.com/vercel/next.js/issues/102502",
+      "state": "open",
+      "createdAt": "2026-11-27T17:38:34Z",
+      "author": "itsUndefined",
+      "commentsCount": 1,
+      "ciContext": {
+        "prNumber": 97770,
+        "prTitle": "Turbopack: mangle exports behind an escaping namespace via the facade",
+        "prUrl": "https://github.com/vercel/next.js/pull/97770",
+        "totalCount": 118,
+        "checksStored": 100,
+        "conclusionSummary": {
+          "success": 97,
+          "skipped": 3
+        },
+        "note": "PR #97770 is named in the issue body as the suspected regressor ('The change in that window is #97770'). Its CI is green (97 success / 3 skipped of the 100 fetched check runs; 118 total) — so the failure is a logic regression in a green PR, not a CI failure. That is the self-check beat: green CI does not mean no regression.",
+        "checks": [
+          {
+            "name": "thank you, next",
+            "conclusion": "success",
+            "url": "https://github.com/vercel/next.js/actions/runs/35826013237/job/107092407350"
+          },
+          {
+            "name": "Determine changes",
+            "conclusion": "success",
+            "url": "https://github.com/vercel/next.js/actions/runs/35826013237/job/107091127912"
+          },
+          {
+            "name": "rust check / build",
+            "conclusion": "success",
+            "url": "https://github.com/vercel/next.js/actions/runs/35826013237/job/107091125408"
+          },
+          {
+            "name": "Upload PR CI metadata",
+            "conclusion": "success",
+            "url": "https://github.com/vercel/next.js/actions/runs/35826013237/job/107091119846"
+          },
+          {
+            "name": "build-next / build",
+            "conclusion": "success",
+            "url": "https://github.com/vercel/next.js/actions/runs/35826013237/job/107091115755"
+          },
+          {
+            "name": "test prod (3/10) / build",
+            "conclusion": "success",
+            "url": "https://github.com/vercel/next.js/actions/runs/35826013237/job/107091090559"
+          },
+          {
+            "name": "test cache components prod (4/7) / build",
+            "conclusion": "success",
+            "url": "https://github.com/vercel/next.js/actions/runs/35826013237/job/107091090363"
+          },
+          {
+            "name": "Test new and changed tests for flakes (dev) (3/5) / build",
+            "conclusion": "success",
+            "url": "https://github.com/vercel/next.js/actions/runs/35826013237/job/107091090299"
+          },
+          {
+            "name": "test cache components prod (1/7) / build",
+            "conclusion": "success",
+            "url": "https://github.com/vercel/next.js/actions/runs/35826013237/job/107091089941"
+          },
+          {
+            "name": "test cache components prod (3/7) / build",
+            "conclusion": "success",
+            "url": "https://github.com/vercel/next.js/actions/runs/35826013237/job/107091089885"
+          },
+          {
+            "name": "test prod (10/10) / build",
+            "conclusion": "success",
+            "url": "https://github.com/vercel/next.js/actions/runs/35826013237/job/107091089837"
+          },
+          {
+            "name": "test prod (4/10) / build",
+            "conclusion": "success",
+            "url": "https://github.com/vercel/next.js/actions/runs/35826013237/job/107091089817"
+          },
+          {
+            "name": "test cache components prod (7/7) / build",
+            "conclusion": "success",
+            "url": "https://github.com/vercel/next.js/actions/runs/35826013237/job/107091089769"
+          },
+          {
+            "name": "test cache components prod (5/7) / build",
+            "conclusion": "success",
+            "url": "https://github.com/vercel/next.js/actions/runs/35826013237/job/107091089751"
+          },
+          {
+            "name": "test prod (1/10) / build",
+            "conclusion": "success",
+            "url": "https://github.com/vercel/next.js/actions/runs/35826013237/job/107091089743"
+          },
+          {
+            "name": "test prod (6/10) / build",
+            "conclusion": "success",
+            "url": "https://github.com/vercel/next.js/actions/runs/35826013237/job/107091089679"
+          },
+          {
+            "name": "test turbopack production (6/7) / build",
+            "conclusion": "success",
+            "url": "https://github.com/vercel/next.js/actions/runs/35826013237/job/107091089672"
+          },
+          {
+            "name": "test cache components prod (2/7) / build",
+            "conclusion": "success",
+            "url": "https://github.com/vercel/next.js/actions/runs/35826013237/job/107091089665"
+          },
+          {
+            "name": "Test new and changed tests for flakes (dev) (5/5) / build",
+            "conclusion": "success",
+            "url": "https://github.com/vercel/next.js/actions/runs/35826013237/job/107091089659"
+          },
+          {
+            "name": "test turbopack production (1/7) / build",
+            "conclusion": "success",
+            "url": "https://github.com/vercel/next.js/actions/runs/35826013237/job/107091089535"
+          },
+          {
+            "name": "test dev (8/10) / build",
+            "conclusion": "success",
+            "url": "https://github.com/vercel/next.js/actions/runs/35826013237/job/107091089528"
+          },
+          {
+            "name": "test prod (8/10) / build",
+            "conclusion": "success",
+            "url": "https://github.com/vercel/next.js/actions/runs/35826013237/job/107091089461"
+          },
+          {
+            "name": "test turbopack production (4/7) / build",
+            "conclusion": "success",
+            "url": "https://github.com/vercel/next.js/actions/runs/35826013237/job/107091089374"
+          },
+          {
+            "name": "test dev (3/10) / build",
+            "conclusion": "success",
+            "url": "https://github.com/vercel/next.js/actions/runs/35826013237/job/107091089351"
+          },
+          {
+            "name": "test next-config-ts-native-ts dev (24.15.0) / build",
+            "conclusion": "success",
+            "url": "https://github.com/vercel/next.js/actions/runs/35826013237/job/107091089347"
+          },
+          {
+            "name": "Test new and changed tests when deployed (4/5) / build",
+            "conclusion": "success",
+            "url": "https://github.com/vercel/next.js/actions/runs/35826013237/job/107091089335"
+          },
+          {
+            "name": "Test new and changed tests for flakes (dev) (1/5) / build",
+            "conclusion": "success",
+            "url": "https://github.com/vercel/next.js/actions/runs/35826013237/job/107091089331"
+          },
+          {
+            "name": "test cache components prod (6/7) / build",
+            "conclusion": "success",
+            "url": "https://github.com/vercel/next.js/actions/runs/35826013237/job/107091089309"
+          },
+          {
+            "name": "test dev (9/10) / build",
+            "conclusion": "success",
+            "url": "https://github.com/vercel/next.js/actions/runs/35826013237/job/107091089302"
+          },
+          {
+            "name": "test dev (4/10) / build",
+            "conclusion": "success",
+            "url": "https://github.com/vercel/next.js/actions/runs/35826013237/job/107091089301"
+          },
+          {
+            "name": "test turbopack production (5/7) / build",
+            "conclusion": "success",
+            "url": "https://github.com/vercel/next.js/actions/runs/35826013237/job/107091089262"
+          },
+          {
+            "name": "Test new and changed tests for flakes (prod) (3/5) / build",
+            "conclusion": "success",
+            "url": "https://github.com/vercel/next.js/actions/runs/35826013237/job/107091089252"
+          },
+          {
+            "name": "test dev (7/10) / build",
+            "conclusion": "success",
+            "url": "https://github.com/vercel/next.js/actions/runs/35826013237/job/107091089245"
+          },
+          {
+            "name": "test dev (1/10) / build",
+            "conclusion": "success",
+            "url": "https://github.com/vercel/next.js/actions/runs/35826013237/job/107091089237"
+          },
+          {
+            "name": "Test new and changed tests for flakes (dev) (2/5) / build",
+            "conclusion": "success",
+            "url": "https://github.com/vercel/next.js/actions/runs/35826013237/job/107091089209"
+          },
+          {
+            "name": "test prod (9/10) / build",
+            "conclusion": "success",
+            "url": "https://github.com/vercel/next.js/actions/runs/35826013237/job/107091089187"
+          },
+          {
+            "name": "test turbopack production (3/7) / build",
+            "conclusion": "success",
+            "url": "https://github.com/vercel/next.js/actions/runs/35826013237/job/107091089174"
+          },
+          {
+            "name": "test dev (2/10) / build",
+            "conclusion": "success",
+            "url": "https://github.com/vercel/next.js/actions/runs/35826013237/job/107091089168"
+          },
+          {
+            "name": "test dev (10/10) / build",
+            "conclusion": "success",
+            "url": "https://github.com/vercel/next.js/actions/runs/35826013237/job/107091089154"
+          },
+          {
+            "name": "Test new and changed tests for flakes (dev) (4/5) / build",
+            "conclusion": "success",
+            "url": "https://github.com/vercel/next.js/actions/runs/35826013237/job/107091089147"
+          },
+          {
+            "name": "test turbopack production (7/7) / build",
+            "conclusion": "success",
+            "url": "https://github.com/vercel/next.js/actions/runs/35826013237/job/107091089107"
+          },
+          {
+            "name": "test prod (7/10) / build",
+            "conclusion": "success",
+            "url": "https://github.com/vercel/next.js/actions/runs/35826013237/job/107091089094"
+          },
+          {
+            "name": "test dev (6/10) / build",
+            "conclusion": "success",
+            "url": "https://github.com/vercel/next.js/actions/runs/35826013237/job/107091089065"
+          },
+          {
+            "name": "Test new and changed tests for flakes (prod) (4/5) / build",
+            "conclusion": "success",
+            "url": "https://github.com/vercel/next.js/actions/runs/35826013237/job/107091088973"
+          },
+          {
+            "name": "test next-config-ts-native-ts dev (22) / build",
+            "conclusion": "success",
+            "url": "https://github.com/vercel/next.js/actions/runs/35826013237/job/107091088966"
+          },
+          {
+            "name": "test turbopack dev (7/7) / build",
+            "conclusion": "success",
+            "url": "https://github.com/vercel/next.js/actions/runs/35826013237/job/107091088940"
+          },
+          {
+            "name": "test prod (5/10) / build",
+            "conclusion": "success",
+            "url": "https://github.com/vercel/next.js/actions/runs/35826013237/job/107091088920"
+          },
+          {
+            "name": "test turbopack dev (4/7) / build",
+            "conclusion": "success",
+            "url": "https://github.com/vercel/next.js/actions/runs/35826013237/job/107091088878"
+          },
+          {
+            "name": "test next-config-ts-native-ts prod (22) / build",
+            "conclusion": "success",
+            "url": "https://github.com/vercel/next.js/actions/runs/35826013237/job/107091088865"
+          },
+          {
+            "name": "test turbopack dev (6/7) / build",
+            "conclusion": "success",
+            "url": "https://github.com/vercel/next.js/actions/runs/35826013237/job/107091088841"
+          },
+          {
+            "name": "test turbopack dev (5/7) / build",
+            "conclusion": "success",
+            "url": "https://github.com/vercel/next.js/actions/runs/35826013237/job/107091088822"
+          },
+          {
+            "name": "Test new and changed tests when deployed (cache components) (3/5) / build",
+            "conclusion": "success",
+            "url": "https://github.com/vercel/next.js/actions/runs/35826013237/job/107091088808"
+          },
+          {
+            "name": "test turbopack production (2/7) / build",
+            "conclusion": "success",
+            "url": "https://github.com/vercel/next.js/actions/runs/35826013237/job/107091088804"
+          },
+          {
+            "name": "Test new and changed tests for flakes (prod) (2/5) / build",
+            "conclusion": "success",
+            "url": "https://github.com/vercel/next.js/actions/runs/35826013237/job/107091088779"
+          },
+          {
+            "name": "test next-config-ts-native-ts prod (24.15.0) / build",
+            "conclusion": "success",
+            "url": "https://github.com/vercel/next.js/actions/runs/35826013237/job/107091088751"
+          },
+          {
+            "name": "Test new and changed tests for flakes (prod) (1/5) / build",
+            "conclusion": "success",
+            "url": "https://github.com/vercel/next.js/actions/runs/35826013237/job/107091088697"
+          },
+          {
+            "name": "test unit (22) / build",
+            "conclusion": "success",
+            "url": "https://github.com/vercel/next.js/actions/runs/35826013237/job/107091088622"
+          },
+          {
+            "name": "test unit (20) / build",
+            "conclusion": "success",
+            "url": "https://github.com/vercel/next.js/actions/runs/35826013237/job/107091088592"
+          },
+          {
+            "name": "Test new and changed tests when deployed (cache components) (2/5) / build",
+            "conclusion": "success",
+            "url": "https://github.com/vercel/next.js/actions/runs/35826013237/job/107091088574"
+          },
+          {
+            "name": "test cache components dev (3/6) / build",
+            "conclusion": "success",
+            "url": "https://github.com/vercel/next.js/actions/runs/35826013237/job/107091088560"
+          },
+          {
+            "name": "test dev (5/10) / build",
+            "conclusion": "success",
+            "url": "https://github.com/vercel/next.js/actions/runs/35826013237/job/107091088556"
+          },
+          {
+            "name": "Test new and changed tests for flakes (prod) (5/5) / build",
+            "conclusion": "success",
+            "url": "https://github.com/vercel/next.js/actions/runs/35826013237/job/107091088543"
+          },
+          {
+            "name": "Test new and changed tests when deployed (cache components) (5/5) / build",
+            "conclusion": "success",
+            "url": "https://github.com/vercel/next.js/actions/runs/35826013237/job/107091088520"
+          },
+          {
+            "name": "test turbopack dev (1/7) / build",
+            "conclusion": "success",
+            "url": "https://github.com/vercel/next.js/actions/runs/35826013237/job/107091088470"
+          },
+          {
+            "name": "test turbopack dev (3/7) / build",
+            "conclusion": "success",
+            "url": "https://github.com/vercel/next.js/actions/runs/35826013237/job/107091088467"
+          },
+          {
+            "name": "test turbopack dev (2/7) / build",
+            "conclusion": "success",
+            "url": "https://github.com/vercel/next.js/actions/runs/35826013237/job/107091088429"
+          },
+          {
+            "name": "test prod (2/10) / build",
+            "conclusion": "success",
+            "url": "https://github.com/vercel/next.js/actions/runs/35826013237/job/107091088349"
+          },
+          {
+            "name": "Test new and changed tests when deployed (2/5) / build",
+            "conclusion": "success",
+            "url": "https://github.com/vercel/next.js/actions/runs/35826013237/job/107091088325"
+          },
+          {
+            "name": "test cache components dev (4/6) / build",
+            "conclusion": "success",
+            "url": "https://github.com/vercel/next.js/actions/runs/35826013237/job/107091088305"
+          },
+          {
+            "name": "test cache components dev (1/6) / build",
+            "conclusion": "success",
+            "url": "https://github.com/vercel/next.js/actions/runs/35826013237/job/107091088297"
+          },
+          {
+            "name": "Test new and changed tests when deployed (5/5) / build",
+            "conclusion": "success",
+            "url": "https://github.com/vercel/next.js/actions/runs/35826013237/job/107091088196"
+          },
+          {
+            "name": "Test new and changed tests when deployed (cache components) (4/5) / build",
+            "conclusion": "success",
+            "url": "https://github.com/vercel/next.js/actions/runs/35826013237/job/107091088184"
+          },
+          {
+            "name": "test unit windows (22) / build",
+            "conclusion": "success",
+            "url": "https://github.com/vercel/next.js/actions/runs/35826013237/job/107091088077"
+          },
+          {
+            "name": "Test new and changed tests when deployed (cache components) (1/5) / build",
+            "conclusion": "success",
+            "url": "https://github.com/vercel/next.js/actions/runs/35826013237/job/107091087898"
+          },
+          {
+            "name": "Test new and changed tests when deployed (1/5) / build",
+            "conclusion": "success",
+            "url": "https://github.com/vercel/next.js/actions/runs/35826013237/job/107091087783"
+          },
+          {
+            "name": "Test new and changed tests when deployed (3/5) / build",
+            "conclusion": "success",
+            "url": "https://github.com/vercel/next.js/actions/runs/35826013237/job/107091087605"
+          },
+          {
+            "name": "test cache components dev (2/6) / build",
+            "conclusion": "success",
+            "url": "https://github.com/vercel/next.js/actions/runs/35826013237/job/107091087546"
+          },
+          {
+            "name": "test cache components dev (5/6) / build",
+            "conclusion": "success",
+            "url": "https://github.com/vercel/next.js/actions/runs/35826013237/job/107091087538"
+          },
+          {
+            "name": "test unit windows (20) / build",
+            "conclusion": "success",
+            "url": "https://github.com/vercel/next.js/actions/runs/35826013237/job/107091087483"
+          },
+          {
+            "name": "test cache components dev (6/6) / build",
+            "conclusion": "success",
+            "url": "https://github.com/vercel/next.js/actions/runs/35826013237/job/107091087315"
+          },
+          {
+            "name": "test firefox and safari / build",
+            "conclusion": "success",
+            "url": "https://github.com/vercel/next.js/actions/runs/35826013237/job/107091086882"
+          },
+          {
+            "name": "types and precompiled / build",
+            "conclusion": "success",
+            "url": "https://github.com/vercel/next.js/actions/runs/35826013237/job/107091086795"
+          },
+          {
+            "name": "test integration windows / build",
+            "conclusion": "success",
+            "url": "https://github.com/vercel/next.js/actions/runs/35826013237/job/107091086635"
+          },
+          {
+            "name": "test rspack dev",
+            "conclusion": "skipped",
+            "url": "https://github.com/vercel/next.js/actions/runs/35826013237/job/107091086393"
+          },
+          {
+            "name": "test dev windows / build",
+            "conclusion": "success",
+            "url": "https://github.com/vercel/next.js/actions/runs/35826013237/job/107091086389"
+          },
+          {
+            "name": "test rspack production",
+            "conclusion": "skipped",
+            "url": "https://github.com/vercel/next.js/actions/runs/35826013237/job/107091086283"
+          },
+          {
+            "name": "test prod windows / build",
+            "conclusion": "success",
+            "url": "https://github.com/vercel/next.js/actions/runs/35826013237/job/107091086263"
+          },
+          {
+            "name": "test cargo benches / Test",
+            "conclusion": "success",
+            "url": "https://github.com/vercel/next.js/actions/runs/35826013237/job/107091085562"
+          },
+          {
+            "name": "ast-grep lint",
+            "conclusion": "success",
+            "url": "https://github.com/vercel/next.js/actions/runs/35826013237/job/107091085514"
+          },
+          {
+            "name": "test devlow package / build",
+            "conclusion": "success",
+            "url": "https://github.com/vercel/next.js/actions/runs/35826013237/job/107091085478"
+          },
+          {
+            "name": "test next-swc wasi / build",
+            "conclusion": "success",
+            "url": "https://github.com/vercel/next.js/actions/runs/35826013237/job/107091085469"
+          },
+          {
+            "name": "test cargo unit / build",
+            "conclusion": "success",
+            "url": "https://github.com/vercel/next.js/actions/runs/35826013237/job/107091085408"
+          },
+          {
+            "name": "test cargo unit (miri) / build",
+            "conclusion": "success",
+            "url": "https://github.com/vercel/next.js/actions/runs/35826013237/job/107091085384"
+          },
+          {
+            "name": "lint / build",
+            "conclusion": "success",
+            "url": "https://github.com/vercel/next.js/actions/runs/35826013237/job/107091085371"
+          },
+          {
+            "name": "Run devlow benchmarks",
+            "conclusion": "skipped",
+            "url": "https://github.com/vercel/next.js/actions/runs/35826013237/job/107091085294"
+          },
+          {
+            "name": "build-native-windows / build",
+            "conclusion": "success",
+            "url": "https://github.com/vercel/next.js/actions/runs/35826013237/job/107091085170"
+          },
+          {
+            "name": "Wait for preview tarball",
+            "conclusion": "success",
+            "url": "https://github.com/vercel/next.js/actions/runs/35826013237/job/107091084974"
+          },
+          {
+            "name": "fetch test timings",
+            "conclusion": "success",
+            "url": "https://github.com/vercel/next.js/actions/runs/35826013237/job/107091084919"
+          },
+          {
+            "name": "test next-swc wasm / build",
+            "conclusion": "success",
+            "url": "https://github.com/vercel/next.js/actions/runs/35826013237/job/107091084874"
+          },
+          {
+            "name": "build-native / build",
+            "conclusion": "success",
+            "url": "https://github.com/vercel/next.js/actions/runs/35826013237/job/107091084740"
+          }
+        ]
+      }
+    },
+    {
+      "kind": "needs-info",
+      "number": 78446,
+      "title": "With a `standalone` output, build inside Turborepo monorepo generates a deep path to `server.js`",
+      "body": "### Link to the code that reproduces this issue\n\nhttps://github.com/dmythro/dmythro.com\n\n### To Reproduce\n\n1. Check linked repo\n2. Run `bun run build`\n3. See `apps/www/.next/standalone` directory\n\n### Current vs. Expected behavior\n\nI expect `server.js` to be present directly in `apps/www/.next/standalone`, but I see this (it replicates the path to the Next.js app):\n\n```\n   apps/www/.next/standalone\n   ├── apps\n   │   └── www\n   │       └── server.js\n```\n\n<img width=\"506\" alt=\"Image\" src=\"https://github.com/user-attachments/assets/8410bda3-8b0f-43d4-a796-f69866844622\" />\n\n### Provide environment information\n\n```bash\nUnsupported package manager specification (bun@1.2.10)\nUnsupported package manager specification (bun@1.2.10)\nUnsupported package manager specification (bun@1.2.10)\nUnsupported package manager specification (bun@1.2.10)\n\nOperating System:\n  Platform: darwin\n  Arch: arm64\n  Version: Darwin Kernel Version 24.4.0: Fri Apr 11 18:32:05 PDT 2025; root:xnu-11417.101.15~117/RELEASE_ARM64_T8132\n  Available memory (MB): 24576\n  Available CPU cores: 10\nBinaries:\n  Node: 22.14.0\n  npm: 10.9.2\n  Yarn: N/A\n  pnpm: N/A\nRelevant Packages:\n  next: 15.3.1 // Latest available version is detected (15.3.1).\n  eslint-config-next: N/A\n  react: 19.1.0\n  react-dom: 19.1.0\n  typescript: 5.8.3\nNext.js Config:\n  output: N/A\n```\n\n### Which area(s) are affected? (Select all that apply)\n\nOutput\n\n### Which stage(s) are affected? (Select all that apply)\n\nnext build (local)\n\n### Additional context\n\nI use Bun now for this project, but it doesn't really matter whether I use Bun or NPM to build. Also, doesn't seem to make a difference whether I build with Turbopack or not.\n\n<sub>[DOC-4877](https://linear.app/vercel/issue/DOC-4877/with-a-standalone-output-build-inside-turborepo-monorepo-generates-a)</sub>",
+      "labels": [
+        "Output",
+        "Documentation",
+        "linear: docs"
+      ],
+      "url": "https://github.com/vercel/next.js/issues/78446",
+      "state": "open",
+      "createdAt": "2025-04-23T11:01:28Z",
+      "author": "dmythro",
+      "commentsCount": 11,
+      "ciContext": null
+    },
+    {
+      "kind": "improvement",
+      "number": 85475,
+      "title": "Importing/running cached functions in proxy.ts",
+      "body": "### Link to the code that reproduces this issue\n\nhttps://codesandbox.io/p/devbox/empty-glade-srklzq\n\n### To Reproduce\n\n1. Start the application in dev mode (next dev)\n2. Open the browser and navigate to the application (usually http://localhost:3000)\n3. Errors will appear in both the console and on screen\n\n### Current vs. Expected behavior\n\nI expect the cached function to run in the `proxy.ts`. In my actual code (looks very similar), I'm doing a cheap API call, cached as \"weeks\", in order to load some configurations for a multi-tenant application. This basic multi-tenant configuration is hosted externally and is rarely changes, so it shouldn't be fetched for every new visitor of the application, and definitely not for every new request. However, the result is needed in order to start loading the page.\n\nCurrently, I get the following error in the terminal and as a popup when running next dev:\n```\n`cacheLife()` can only be called inside a \"use cache\" function.\n```\n<img width=\"956\" height=\"754\" alt=\"Image\" src=\"https://github.com/user-attachments/assets/ebf6152a-ef89-4db8-801e-2b707d03da85\" />\n\n`cacheLife` is in fact being called inside a `\"use cache\"` function and it works as expected if I use the function in any other place than `proxy.ts`. The error message implies that the issue is that the function doesn't have `\"use cache\"`, but it seems to have more to do with the usage inside of `proxy.ts`.\n\n\nIs this intended but undocumented behavior, a bug, or am I missing something?\n\n### Provide environment information\n\n```bash\nOperating System:\n  Platform: darwin\n  Arch: arm64\n  Version: Darwin Kernel Version 25.0.0: Wed Sep 17 21:41:45 PDT 2025; root:xnu-12377.1.9~141/RELEASE_ARM64_T6000\n  Available memory (MB): 16384\n  Available CPU cores: 8\nBinaries:\n  Node: 22.5.1\n  npm: 10.8.2\n  Yarn: 1.22.22\n  pnpm: N/A\nRelevant Packages:\n  next: 16.0.0 // Latest available version is detected (16.0.0).\n  eslint-config-next: N/A\n  react: 19.2.0\n  react-dom: 19.2.0\n  typescript: 5.9.3\nNext.js Config:\n  output: N/A\n```\n\n### Which area(s) are affected? (Select all that apply)\n\nUse Cache, Runtime, Middleware\n\n### Which stage(s) are affected? (Select all that apply)\n\nnext dev (local)\n\n### Additional context\n\n_No response_",
+      "labels": [
+        "Middleware",
+        "Runtime",
+        "Cache Components",
+        "Improvement"
+      ],
+      "url": "https://github.com/vercel/next.js/issues/85475",
+      "state": "open",
+      "createdAt": "2025-10-28T18:22:17Z",
+      "author": "gustavwilliam",
+      "commentsCount": 4,
+      "ciContext": null
+    }
+  ]
+}
