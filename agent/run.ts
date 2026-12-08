@@ -129,7 +129,7 @@ async function runCase(n: number): Promise<void> {
   ) as { issues: Issue[] };
 
   const kind = await predictKind(input);
-  console.log(`kind: ${kind.kind} (top ${kind.probabilities[kind.kind] ?? 0}, margin ${kind.margin.toFixed(2)})`);
+  console.log(`kind: ${kind.kind} (top ${kind.probabilities[kind.kind] ?? 0}, margin ${kind.margin.toFixed(2)}${kind.gate ? `, gate: ${kind.gate} — ${kind.gateReason}` : ''})`);
   const area = await predictArea(input, areas);
   console.log(`area: ${area.area} (margin ${area.margin.toFixed(2)})`);
   const baseline = predictAreaKeyword(input, areas);
@@ -146,7 +146,7 @@ async function runCase(n: number): Promise<void> {
 
   checkAction({ verb: 'draft', target: 'triage note' });
   const ciContext = demo.ciContext;
-  const note = await draftTriageNote(input, kind.kind, area.area, similar, ciContext);
+  const note = await draftTriageNote(input, kind.kind, area.area, similar, ciContext, kind.gate);
   console.log('\n--- Draft triage note ---');
   console.log(JSON.stringify(note, null, 2));
 

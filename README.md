@@ -96,7 +96,29 @@ Serverless cold starts can take minutes on the first call per model — run
 - **Top score ≥ 0.50** and **margin over the runner-up ≥ 0.20**
   (`MIN_TOP_SCORE` / `MIN_MARGIN` in `agent/triage.ts`). Below either
   threshold the answer is `unsure`, which routes to human review instead
-  of a confident wrong label.
+  of a confident wrong label. This two-threshold rule applies to the
+  kind classifier (GLiNER probabilities). The area path checks the
+  rerank top score only (≥ 0.50): a margin bar was tried there in eval
+  v4 and reverted after one run — rerank scores are not probabilities,
+  and the 0.20 bar abstained on 13/30 area issues including 7 correct
+  ones (see "Measured number").
+- **Docs/config-ambiguity gate (eval v4, 2026-12-08).** A deterministic
+  post-processing gate on top of SIE — SIE still classifies, the gate
+  only abstains. When the SIE kind top is `bug` but the stripped text
+  frames an expectation question ("I expect …", "is this the intended
+  behaviour?", "should this be documented?", …) with **no defect
+  evidence** (crash / error / fail / broken / wrong / regression / …),
+  the kind is downgraded to `unsure` and the draft is forced to
+  `needsInfo: needed=true` with a fixed question for the reporter /
+  Docs team and `suggestedAction: "ask-reporter"`. The gate runs on
+  title + body only — labels are stripped before prediction, so it
+  never sees true labels. It fixes demo case #78446, which the SIE
+  classifier called `bug` at 0.77 with a 0.62 margin although the
+  repo's own notes say the correct move is to ask first. The gate's
+  patterns and thresholds were fixed before the v4 eval run and are
+  not tuned against held-out labels; the v4 eval reports whatever
+  they do, and the number of gate firings is recorded in
+  `phase1/eval-results.json` (`kindGateDocsFired`).
 - **Similar-issue retrieval: cosine ≥ 0.65** to qualify, then rerank and
   keep the top 3. Area shortlist: embed the issue, take the top 10 areas
   by cosine, rerank, then classify over the top 5 candidates.
@@ -124,7 +146,11 @@ From `data/demo-cases.json` (real open issues, snapshot 2026-12-03):
   inside Turborepo monorepo generates a deep path to `server.js`".
   A docs question: the nested path may be intended behaviour or a docs
   gap, so the draft asks the reporter / Docs team before classifying it
-  as a bug. No CI context.
+  as a bug. No CI context. Since eval v4 (2026-12-08) this is enforced
+  by the deterministic docs-ambiguity gate — the classifier's confident
+  `bug` at 0.77 is downgraded to `unsure` with a fixed Docs-team
+  question and `ask-reporter`; the v1 demo video (recorded 2026-12-03,
+  pre-fix) shows the old behaviour narrated as an honest miss.
 - **Case 3 — #85475** (improvement / routing): "Importing/running cached
   functions in proxy.ts". A feature request (cached functions in
   `proxy.ts`, Middleware / Runtime / Cache Components) — routes to the
@@ -137,14 +163,91 @@ See `DEMO.md` for the full demo script.
 Primary metric: **area top-1 accuracy on the N=30 held-out set, SIE vs
 keyword baseline on identical stripped input**, plus bug-vs-Improvement
 kind accuracy on the N=20 set as a small secondary metric. The eval also
-reports median seconds per issue and mean SIE calls per issue.
+reports median seconds per issue and mean SIE calls per issue. Since
+eval v4 the eval also reports, for each axis, **three numbers together**
+— overall accuracy (an abstention counts as a miss), accuracy on
+decided cases only, and the abstain rate — plus the confusion matrices
+below. Never quote the decided-only number without the other two.
 
-Measured 2026-12-03 (eval v3, `phase1/eval-results.json`, snapshot 2026-12-03):
+Measured 2026-12-08 (eval v4, `phase1/eval-results.json`, snapshot 2026-12-03):
 
-- **Area top-1: SIE 18/30 = 60.0% vs keyword baseline 16/30 = 53.3%.**
-- **Kind (bug vs Improvement): SIE 8/20 = 40.0% vs keyword baseline 6/20 = 30.0%.**
-- Median 7.13 seconds per issue; mean 6.02 SIE calls per issue.
+- **Area top-1: SIE 18/30 = 60.0% overall (18/29 = 62.1% decided, 1 abstain = 3.3%) vs keyword baseline 16/30 = 53.3%.**
+- **Kind (bug vs Improvement): SIE 6/20 = 30.0% overall (6/16 = 37.5% decided, 4 abstains = 20.0%) vs keyword baseline 6/20 = 30.0%.**
+- Median 7.17 seconds per issue; mean 6.02 SIE calls per issue.
 - Needs review (transient failure, counted as a miss): 0. Skipped (no ground-truth label): 0.
+- Docs-ambiguity gate fired 12× across the 50 issues.
+
+What changed since eval v3 (2026-12-03: area 18/30 = 60.0%, kind
+8/20 = 40.0%): the deterministic docs-ambiguity gate (see
+"Classification thresholds") now routes docs/config expectation
+questions to `unsure` + ask-reporter instead of a confident `bug`.
+It fixes demo case #78446 end to end (verified live 2026-12-08:
+kind `unsure`, fixed Docs-team question, `ask-reporter`). Its price
+on these held-out sets is 2 kind points (8/20 → 6/20): it abstained
+on 2 genuine bugs (#69222, #71889) whose text matches the expectation
+pattern. The area number is unchanged — the gate touches kind only.
+The gate's benefit cannot register in these sets: the kind-20 set
+contains zero Documentation ground truth, so a docs question correctly
+abstained on scores as a miss here, never as a win. Read the kind
+number with that in mind.
+
+A second v4 experiment was tried, measured, and reverted in the same
+run: a margin bar (margin < 0.20) on the area rerank scores. It
+abstained on 13/30 area issues including 7 that were correct, dropping
+overall area accuracy to 11/30 = 36.7% — below the baseline. Rerank
+scores are not probabilities, so the bar was wrong for them. The
+measurement is preserved in `phase1/eval-results-v4.json`; the shipped
+code keeps the score-only area rule.
+
+### Confusion matrices (eval v4, 2026-12-08)
+
+Kind — rows are the true label, columns the SIE prediction:
+
+| True \ Predicted | bug | Improvement | Documentation | unsure |
+|---|---|---|---|---|
+| bug (10) | **6** | 0 | 1 | 3 |
+| Improvement (10) | 1 | **0** | 8 | 1 |
+
+The kind classifier's systematic failure is visible here: 8 of 10
+Improvement issues are called Documentation. That predates v4 and
+is not something the gate fixes — the gate only abstains on `bug`.
+
+Area — per-true-class correct/total (N=30, 18 correct), then the
+confusion pairs for the 12 misses:
+
+| True area | N | Correct |
+|---|---|---|
+| Error Overlay | 2 | 2 |
+| Image (next/image) | 2 | 2 |
+| Draft Mode | 2 | 1 |
+| Dynamic Routes | 2 | 0 |
+| Error Handling | 2 | 0 |
+| Headers | 2 | 1 |
+| CSS | 1 | 0 |
+| Cache Components | 1 | 1 |
+| Connection | 1 | 0 |
+| Form (next/form) | 1 | 1 |
+| Linking and Navigating | 1 | 1 |
+| Linting | 1 | 1 |
+| Loading UI and Streaming | 1 | 0 |
+| Metadata | 1 | 1 |
+| Output | 1 | 0 |
+| Performance | 1 | 1 |
+| Redirects | 1 | 0 |
+| Route Handlers | 1 | 1 |
+| Runtime | 1 | 0 |
+| Script (next/script) | 1 | 1 |
+| Server Actions | 1 | 1 |
+| Turbopack | 1 | 1 |
+| TypeScript | 1 | 1 |
+| create-next-app | 1 | 1 |
+
+Confusion pairs (true → predicted): Cache Components is the magnet —
+6 misses land on it (CSS, Error Handling, Headers, Loading UI and
+Streaming, Draft Mode, Dynamic Routes → Cache Components). The rest:
+Connection → Instrumentation, Dynamic Routes → Turbopack,
+Output → Performance, Redirects → Linking and Navigating,
+Runtime → Loading UI and Streaming, Error Handling → unsure (1).
 
 Method in one sentence: same 30 + 20 issues, same stripped input — labels removed before prediction, held-out issues excluded from the corpus, baseline on identical input. The area path is rerank-all-45 top-1 (see "How it works" — an earlier cosine-shortlist + GLiNER-decide path scored 8/30 and was replaced after a stage diagnosis; the diagnosis is in `phase1/SIE-VERIFY.md`).
 

@@ -108,6 +108,7 @@ interface PerIssueResult {
   trueKind: string | null;
   sieKind: string | null;
   baselineKind: string | null;
+  sieKindGate?: string | null;
   seconds: number;
   needsReview?: boolean;
 }
@@ -192,6 +193,7 @@ async function main(): Promise<void> {
     resetSieUsage();
     let sieArea: string | null = null;
     let sieKind: string | null = null;
+    let sieKindGate: string | null = null;
     let needsReview = false;
     try {
       const kind = await predictKind(input);
@@ -199,6 +201,7 @@ async function main(): Promise<void> {
       await retrieveSimilar(input, corpus, 3);
       sieKind = kind.kind;
       sieArea = area.area;
+      sieKindGate = kind.gate;
     } catch (err) {
       if (isSieRefusal(err)) throw err; // hard refusal: stop the whole run
       needsReview = true;
@@ -231,9 +234,68 @@ async function main(): Promise<void> {
       trueKind,
       sieKind,
       baselineKind,
+      ...(sieKindGate ? { sieKindGate } : {}),
       seconds: Math.round(seconds * 1000) / 1000,
       ...(needsReview ? { needsReview: true } : {}),
     });
+  }
+
+  // --- Abstains, decided accuracy, confusion matrices (eval v4) ---
+  // 'unsure' is an abstention: it routes to a human instead of a confident
+  // wrong label. Report three numbers, never decided-only accuracy alone:
+  // overall (abstain = miss), decided (abstains excluded), abstain rate.
+  const kindAbstains = perIssue.filter(
+    (p) => p.trueKind !== null && p.sieKind === 'unsure',
+  ).length;
+  const areaAbstains = perIssue.filter(
+    (p) => p.trueArea !== null && p.sieArea === 'unsure',
+  ).length;
+  const kindNeedsReview = perIssue.filter(
+    (p) => p.trueKind !== null && p.needsReview,
+  ).length;
+  const areaNeedsReview = perIssue.filter(
+    (p) => p.trueArea !== null && p.needsReview,
+  ).length;
+  const kindGateDocsFired = perIssue.filter(
+    (p) => p.sieKindGate === 'docs-ambiguity',
+  ).length;
+  const kindDecided = nKind - kindAbstains - kindNeedsReview;
+  const areaDecided = nArea - areaAbstains - areaNeedsReview;
+  const sieKindDecidedAccuracy =
+    kindDecided > 0 ? sieKindCorrect / kindDecided : 0;
+  const sieAreaDecidedAccuracy =
+    areaDecided > 0 ? sieAreaCorrect / areaDecided : 0;
+
+  // Kind confusion: rows = true label, columns = SIE prediction
+  // (bug / Improvement / Documentation / unsure / needs_review).
+  const kindConfusion: Record<string, Record<string, number>> = {};
+  for (const p of perIssue) {
+    if (p.trueKind === null) continue;
+    const row = (kindConfusion[p.trueKind] ??= {});
+    const pred = p.sieKind ?? 'missing';
+    row[pred] = (row[pred] ?? 0) + 1;
+  }
+  // Area: per-true-class correct/total + confusion pairs for misses
+  // (a full 45x45 matrix is almost all zeros; the pairs list is the
+  // same information in readable form).
+  const areaPerClass: Record<string, { n: number; correct: number }> = {};
+  const areaConfusionPairs: Record<string, number> = {};
+  for (const p of perIssue) {
+    if (p.trueArea === null) continue;
+    const cell = (areaPerClass[p.trueArea] ??= { n: 0, correct: 0 });
+    cell.n += 1;
+    if (p.sieArea === p.trueArea) {
+      cell.correct += 1;
+    } else {
+      const key = `${p.trueArea} -> ${p.sieArea ?? 'missing'}`;
+      areaConfusionPairs[key] = (areaConfusionPairs[key] ?? 0) + 1;
+    }
+  }
+  const areaConfusionPairsSorted: Record<string, number> = {};
+  for (const [k, v] of Object.entries(areaConfusionPairs).sort(
+    (a, b) => b[1] - a[1],
+  )) {
+    areaConfusionPairsSorted[k] = v;
   }
 
   const results = {
@@ -244,6 +306,16 @@ async function main(): Promise<void> {
     baselineAreaAccuracy: nArea > 0 ? baselineAreaCorrect / nArea : 0,
     sieKindAccuracy: nKind > 0 ? sieKindCorrect / nKind : 0,
     baselineKindAccuracy: nKind > 0 ? baselineKindCorrect / nKind : 0,
+    sieAreaDecidedAccuracy,
+    sieKindDecidedAccuracy,
+    areaAbstains,
+    kindAbstains,
+    areaAbstainRate: nArea > 0 ? areaAbstains / nArea : 0,
+    kindAbstainRate: nKind > 0 ? kindAbstains / nKind : 0,
+    kindGateDocsFired,
+    kindConfusion,
+    areaPerClass,
+    areaConfusionPairs: areaConfusionPairsSorted,
     medianSecondsPerIssue: Math.round(median(sieSeconds) * 1000) / 1000,
     sieCallsPerIssue:
       sieCallsPerIssue.length > 0
@@ -270,8 +342,12 @@ async function main(): Promise<void> {
   });
 
   console.log('--- Eval results ---');
-  console.log(`Area:  SIE ${sieAreaCorrect}/${nArea} = ${(results.sieAreaAccuracy * 100).toFixed(1)}%   baseline ${baselineAreaCorrect}/${nArea} = ${(results.baselineAreaAccuracy * 100).toFixed(1)}%`);
-  console.log(`Kind:  SIE ${sieKindCorrect}/${nKind} = ${(results.sieKindAccuracy * 100).toFixed(1)}%   baseline ${baselineKindCorrect}/${nKind} = ${(results.baselineKindAccuracy * 100).toFixed(1)}%`);
+  console.log(`Area:  SIE ${sieAreaCorrect}/${nArea} = ${(results.sieAreaAccuracy * 100).toFixed(1)}% overall   baseline ${baselineAreaCorrect}/${nArea} = ${(results.baselineAreaAccuracy * 100).toFixed(1)}%`);
+  console.log(`       decided ${sieAreaCorrect}/${areaDecided} = ${(sieAreaDecidedAccuracy * 100).toFixed(1)}%   abstains ${areaAbstains}/${nArea} = ${(results.areaAbstainRate * 100).toFixed(1)}%`);
+  console.log(`Kind:  SIE ${sieKindCorrect}/${nKind} = ${(results.sieKindAccuracy * 100).toFixed(1)}% overall   baseline ${baselineKindCorrect}/${nKind} = ${(results.baselineKindAccuracy * 100).toFixed(1)}%`);
+  console.log(`       decided ${sieKindCorrect}/${kindDecided} = ${(sieKindDecidedAccuracy * 100).toFixed(1)}%   abstains ${kindAbstains}/${nKind} = ${(results.kindAbstainRate * 100).toFixed(1)}%   docs-gate fired ${kindGateDocsFired}x`);
+  console.log('Kind confusion (true -> predicted):', JSON.stringify(kindConfusion));
+  console.log('Area confusion pairs (true -> predicted):', JSON.stringify(areaConfusionPairsSorted));
   console.log(`Median SIE seconds/issue: ${results.medianSecondsPerIssue}`);
   console.log(`Mean SIE calls/issue: ${results.sieCallsPerIssue}`);
   console.log(`Skipped (no ground-truth label): ${skippedNoGroundTruth}`);

@@ -4,9 +4,140 @@
   "nKind": 20,
   "sieAreaAccuracy": 0.6,
   "baselineAreaAccuracy": 0.5333333333333333,
-  "sieKindAccuracy": 0.4,
+  "sieKindAccuracy": 0.3,
   "baselineKindAccuracy": 0.3,
-  "medianSecondsPerIssue": 7.13,
+  "sieAreaDecidedAccuracy": 0.6206896551724138,
+  "sieKindDecidedAccuracy": 0.375,
+  "areaAbstains": 1,
+  "kindAbstains": 4,
+  "areaAbstainRate": 0.03333333333333333,
+  "kindAbstainRate": 0.2,
+  "kindGateDocsFired": 12,
+  "kindConfusion": {
+    "bug": {
+      "bug": 6,
+      "unsure": 3,
+      "Documentation": 1
+    },
+    "Improvement": {
+      "Documentation": 8,
+      "bug": 1,
+      "unsure": 1
+    }
+  },
+  "areaPerClass": {
+    "CSS": {
+      "n": 1,
+      "correct": 0
+    },
+    "Cache Components": {
+      "n": 1,
+      "correct": 1
+    },
+    "Connection": {
+      "n": 1,
+      "correct": 0
+    },
+    "Draft Mode": {
+      "n": 2,
+      "correct": 1
+    },
+    "Dynamic Routes": {
+      "n": 2,
+      "correct": 0
+    },
+    "Error Handling": {
+      "n": 2,
+      "correct": 0
+    },
+    "Error Overlay": {
+      "n": 2,
+      "correct": 2
+    },
+    "Form (next/form)": {
+      "n": 1,
+      "correct": 1
+    },
+    "Headers": {
+      "n": 2,
+      "correct": 1
+    },
+    "Image (next/image)": {
+      "n": 2,
+      "correct": 2
+    },
+    "Linking and Navigating": {
+      "n": 1,
+      "correct": 1
+    },
+    "Linting": {
+      "n": 1,
+      "correct": 1
+    },
+    "Loading UI and Streaming": {
+      "n": 1,
+      "correct": 0
+    },
+    "Metadata": {
+      "n": 1,
+      "correct": 1
+    },
+    "Output": {
+      "n": 1,
+      "correct": 0
+    },
+    "Performance": {
+      "n": 1,
+      "correct": 1
+    },
+    "Redirects": {
+      "n": 1,
+      "correct": 0
+    },
+    "Route Handlers": {
+      "n": 1,
+      "correct": 1
+    },
+    "Runtime": {
+      "n": 1,
+      "correct": 0
+    },
+    "Script (next/script)": {
+      "n": 1,
+      "correct": 1
+    },
+    "Server Actions": {
+      "n": 1,
+      "correct": 1
+    },
+    "Turbopack": {
+      "n": 1,
+      "correct": 1
+    },
+    "TypeScript": {
+      "n": 1,
+      "correct": 1
+    },
+    "create-next-app": {
+      "n": 1,
+      "correct": 1
+    }
+  },
+  "areaConfusionPairs": {
+    "CSS -> Cache Components": 1,
+    "Connection -> Instrumentation": 1,
+    "Dynamic Routes -> Turbopack": 1,
+    "Error Handling -> Cache Components": 1,
+    "Headers -> Cache Components": 1,
+    "Loading UI and Streaming -> Cache Components": 1,
+    "Output -> Performance": 1,
+    "Redirects -> Linking and Navigating": 1,
+    "Runtime -> Loading UI and Streaming": 1,
+    "Draft Mode -> Cache Components": 1,
+    "Dynamic Routes -> Cache Components": 1,
+    "Error Handling -> unsure": 1
+  },
+  "medianSecondsPerIssue": 7.172,
   "sieCallsPerIssue": 6.02,
   "skippedNoGroundTruth": 0,
   "perIssue": [
@@ -16,9 +147,10 @@
       "sieArea": "Cache Components",
       "baselineArea": "CSS",
       "trueKind": null,
-      "sieKind": "bug",
+      "sieKind": "unsure",
       "baselineKind": "unsure",
-      "seconds": 241.66
+      "sieKindGate": "docs-ambiguity",
+      "seconds": 253.424
     },
     {
       "number": 98306,
@@ -28,7 +160,7 @@
       "trueKind": null,
       "sieKind": "bug",
       "baselineKind": "bug",
-      "seconds": 6.983
+      "seconds": 7.186
     },
     {
       "number": 102742,
@@ -38,7 +170,7 @@
       "trueKind": null,
       "sieKind": "Documentation",
       "baselineKind": "Documentation",
-      "seconds": 16.703
+      "seconds": 7.669
     },
     {
       "number": 99424,
@@ -46,9 +178,10 @@
       "sieArea": "Draft Mode",
       "baselineArea": "Draft Mode",
       "trueKind": null,
-      "sieKind": "bug",
+      "sieKind": "unsure",
       "baselineKind": "Documentation",
-      "seconds": 9.456
+      "sieKindGate": "docs-ambiguity",
+      "seconds": 7.176
     },
     {
       "number": 99428,
@@ -56,9 +189,10 @@
       "sieArea": "Turbopack",
       "baselineArea": "Turbopack",
       "trueKind": null,
-      "sieKind": "bug",
+      "sieKind": "unsure",
       "baselineKind": "unsure",
-      "seconds": 7.265
+      "sieKindGate": "docs-ambiguity",
+      "seconds": 7.724
     },
     {
       "number": 100829,
@@ -68,7 +202,7 @@
       "trueKind": null,
       "sieKind": "unsure",
       "baselineKind": "bug",
-      "seconds": 13.04
+      "seconds": 7.799
     },
     {
       "number": 98468,
@@ -78,7 +212,7 @@
       "trueKind": null,
       "sieKind": "bug",
       "baselineKind": "bug",
-      "seconds": 7.1
+      "seconds": 7.662
     },
     {
       "number": 98404,
@@ -86,9 +220,10 @@
       "sieArea": "Form (next/form)",
       "baselineArea": "After",
       "trueKind": null,
-      "sieKind": "bug",
+      "sieKind": "unsure",
       "baselineKind": "Documentation",
-      "seconds": 5.125
+      "sieKindGate": "docs-ambiguity",
+      "seconds": 5.782
     },
     {
       "number": 100959,
@@ -98,7 +233,7 @@
       "trueKind": null,
       "sieKind": "bug",
       "baselineKind": "bug",
-      "seconds": 7.156
+      "seconds": 7.086
     },
     {
       "number": 100299,
@@ -106,9 +241,10 @@
       "sieArea": "Image (next/image)",
       "baselineArea": "Image (next/image)",
       "trueKind": null,
-      "sieKind": "bug",
+      "sieKind": "unsure",
       "baselineKind": "unsure",
-      "seconds": 5.27
+      "sieKindGate": "docs-ambiguity",
+      "seconds": 5.551
     },
     {
       "number": 101096,
@@ -118,7 +254,7 @@
       "trueKind": null,
       "sieKind": "bug",
       "baselineKind": "bug",
-      "seconds": 5.694
+      "seconds": 5.43
     },
     {
       "number": 100531,
@@ -128,7 +264,7 @@
       "trueKind": null,
       "sieKind": "bug",
       "baselineKind": "bug",
-      "seconds": 7.241
+      "seconds": 7.104
     },
     {
       "number": 99339,
@@ -138,7 +274,7 @@
       "trueKind": null,
       "sieKind": "bug",
       "baselineKind": "bug",
-      "seconds": 7.684
+      "seconds": 7.403
     },
     {
       "number": 99473,
@@ -146,9 +282,10 @@
       "sieArea": "Metadata",
       "baselineArea": "Route Handlers",
       "trueKind": null,
-      "sieKind": "bug",
+      "sieKind": "unsure",
       "baselineKind": "unsure",
-      "seconds": 7.012
+      "sieKindGate": "docs-ambiguity",
+      "seconds": 7.688
     },
     {
       "number": 102493,
@@ -156,9 +293,10 @@
       "sieArea": "Performance",
       "baselineArea": "Middleware",
       "trueKind": null,
-      "sieKind": "bug",
+      "sieKind": "unsure",
       "baselineKind": "unsure",
-      "seconds": 7.149
+      "sieKindGate": "docs-ambiguity",
+      "seconds": 7.08
     },
     {
       "number": 99440,
@@ -166,9 +304,10 @@
       "sieArea": "Performance",
       "baselineArea": "Performance",
       "trueKind": null,
-      "sieKind": "bug",
+      "sieKind": "unsure",
       "baselineKind": "unsure",
-      "seconds": 5.193
+      "sieKindGate": "docs-ambiguity",
+      "seconds": 5.654
     },
     {
       "number": 99029,
@@ -178,7 +317,7 @@
       "trueKind": null,
       "sieKind": "bug",
       "baselineKind": "bug",
-      "seconds": 5.291
+      "seconds": 5.22
     },
     {
       "number": 98960,
@@ -188,7 +327,7 @@
       "trueKind": null,
       "sieKind": "bug",
       "baselineKind": "bug",
-      "seconds": 7.541
+      "seconds": 7.138
     },
     {
       "number": 100151,
@@ -198,7 +337,7 @@
       "trueKind": null,
       "sieKind": "bug",
       "baselineKind": "bug",
-      "seconds": 7.345
+      "seconds": 7.237
     },
     {
       "number": 101885,
@@ -208,7 +347,7 @@
       "trueKind": null,
       "sieKind": "unsure",
       "baselineKind": "unsure",
-      "seconds": 5.127
+      "seconds": 5.151
     },
     {
       "number": 102250,
@@ -218,7 +357,7 @@
       "trueKind": null,
       "sieKind": "bug",
       "baselineKind": "bug",
-      "seconds": 7.139
+      "seconds": 7.457
     },
     {
       "number": 101216,
@@ -228,7 +367,7 @@
       "trueKind": null,
       "sieKind": "bug",
       "baselineKind": "Documentation",
-      "seconds": 5.261
+      "seconds": 5.567
     },
     {
       "number": 98251,
@@ -238,7 +377,7 @@
       "trueKind": null,
       "sieKind": "bug",
       "baselineKind": "bug",
-      "seconds": 5.96
+      "seconds": 5.983
     },
     {
       "number": 99766,
@@ -246,9 +385,10 @@
       "sieArea": "create-next-app",
       "baselineArea": "After",
       "trueKind": null,
-      "sieKind": "bug",
+      "sieKind": "unsure",
       "baselineKind": "unsure",
-      "seconds": 7.205
+      "sieKindGate": "docs-ambiguity",
+      "seconds": 8.153
     },
     {
       "number": 98720,
@@ -258,7 +398,7 @@
       "trueKind": null,
       "sieKind": "bug",
       "baselineKind": "bug",
-      "seconds": 7.664
+      "seconds": 7.713
     },
     {
       "number": 99374,
@@ -268,7 +408,7 @@
       "trueKind": null,
       "sieKind": "bug",
       "baselineKind": "bug",
-      "seconds": 7.413
+      "seconds": 7.527
     },
     {
       "number": 99915,
@@ -278,7 +418,7 @@
       "trueKind": null,
       "sieKind": "bug",
       "baselineKind": "bug",
-      "seconds": 7.542
+      "seconds": 7.602
     },
     {
       "number": 98467,
@@ -288,7 +428,7 @@
       "trueKind": null,
       "sieKind": "bug",
       "baselineKind": "bug",
-      "seconds": 7.336
+      "seconds": 7.167
     },
     {
       "number": 100721,
@@ -296,9 +436,10 @@
       "sieArea": "Headers",
       "baselineArea": "Route Handlers",
       "trueKind": null,
-      "sieKind": "bug",
+      "sieKind": "unsure",
       "baselineKind": "unsure",
-      "seconds": 7.219
+      "sieKindGate": "docs-ambiguity",
+      "seconds": 7.319
     },
     {
       "number": 98402,
@@ -308,7 +449,7 @@
       "trueKind": null,
       "sieKind": "bug",
       "baselineKind": "bug",
-      "seconds": 7.33
+      "seconds": 7.438
     },
     {
       "number": 101501,
@@ -318,7 +459,7 @@
       "trueKind": "bug",
       "sieKind": "bug",
       "baselineKind": "bug",
-      "seconds": 7.609
+      "seconds": 7.675
     },
     {
       "number": 71889,
@@ -326,9 +467,10 @@
       "sieArea": "Turbopack",
       "baselineArea": "Turbopack",
       "trueKind": "bug",
-      "sieKind": "bug",
+      "sieKind": "unsure",
       "baselineKind": "unsure",
-      "seconds": 7.225
+      "sieKindGate": "docs-ambiguity",
+      "seconds": 7.264
     },
     {
       "number": 69043,
@@ -338,7 +480,7 @@
       "trueKind": "bug",
       "sieKind": "bug",
       "baselineKind": "bug",
-      "seconds": 7.073
+      "seconds": 7.462
     },
     {
       "number": 66016,
@@ -348,7 +490,7 @@
       "trueKind": "bug",
       "sieKind": "bug",
       "baselineKind": "bug",
-      "seconds": 7.12
+      "seconds": 7.032
     },
     {
       "number": 69125,
@@ -358,7 +500,7 @@
       "trueKind": "bug",
       "sieKind": "Documentation",
       "baselineKind": "Documentation",
-      "seconds": 7.561
+      "seconds": 7.288
     },
     {
       "number": 67910,
@@ -368,7 +510,7 @@
       "trueKind": "bug",
       "sieKind": "bug",
       "baselineKind": "bug",
-      "seconds": 5.409
+      "seconds": 5.653
     },
     {
       "number": 66572,
@@ -378,7 +520,7 @@
       "trueKind": "bug",
       "sieKind": "bug",
       "baselineKind": "bug",
-      "seconds": 5.147
+      "seconds": 5.571
     },
     {
       "number": 99771,
@@ -388,7 +530,7 @@
       "trueKind": "bug",
       "sieKind": "unsure",
       "baselineKind": "Documentation",
-      "seconds": 5.22
+      "seconds": 5.157
     },
     {
       "number": 73085,
@@ -398,7 +540,7 @@
       "trueKind": "bug",
       "sieKind": "bug",
       "baselineKind": "bug",
-      "seconds": 5.405
+      "seconds": 5.696
     },
     {
       "number": 69222,
@@ -406,9 +548,10 @@
       "sieArea": "Parallel & Intercepting Routes",
       "baselineArea": "Parallel & Intercepting Routes",
       "trueKind": "bug",
-      "sieKind": "bug",
+      "sieKind": "unsure",
       "baselineKind": "unsure",
-      "seconds": 7.151
+      "sieKindGate": "docs-ambiguity",
+      "seconds": 7.408
     },
     {
       "number": 80665,
@@ -418,7 +561,7 @@
       "trueKind": "Improvement",
       "sieKind": "Documentation",
       "baselineKind": "Documentation",
-      "seconds": 5.528
+      "seconds": 5.501
     },
     {
       "number": 61156,
@@ -428,7 +571,7 @@
       "trueKind": "Improvement",
       "sieKind": "Documentation",
       "baselineKind": "Documentation",
-      "seconds": 7.527
+      "seconds": 7.297
     },
     {
       "number": 82387,
@@ -438,7 +581,7 @@
       "trueKind": "Improvement",
       "sieKind": "Documentation",
       "baselineKind": "Documentation",
-      "seconds": 5.477
+      "seconds": 5.52
     },
     {
       "number": 53734,
@@ -448,7 +591,7 @@
       "trueKind": "Improvement",
       "sieKind": "Documentation",
       "baselineKind": "Documentation",
-      "seconds": 7.469
+      "seconds": 7.498
     },
     {
       "number": 77598,
@@ -458,7 +601,7 @@
       "trueKind": "Improvement",
       "sieKind": "Documentation",
       "baselineKind": "Documentation",
-      "seconds": 5.517
+      "seconds": 5.489
     },
     {
       "number": 83324,
@@ -468,7 +611,7 @@
       "trueKind": "Improvement",
       "sieKind": "Documentation",
       "baselineKind": "Documentation",
-      "seconds": 5.73
+      "seconds": 5.596
     },
     {
       "number": 74012,
@@ -478,7 +621,7 @@
       "trueKind": "Improvement",
       "sieKind": "Documentation",
       "baselineKind": "Documentation",
-      "seconds": 6.775
+      "seconds": 7.752
     },
     {
       "number": 76998,
@@ -488,7 +631,7 @@
       "trueKind": "Improvement",
       "sieKind": "bug",
       "baselineKind": "Documentation",
-      "seconds": 5.429
+      "seconds": 5.617
     },
     {
       "number": 77343,
@@ -498,7 +641,7 @@
       "trueKind": "Improvement",
       "sieKind": "unsure",
       "baselineKind": "Documentation",
-      "seconds": 5.673
+      "seconds": 5.659
     },
     {
       "number": 75709,
@@ -508,7 +651,7 @@
       "trueKind": "Improvement",
       "sieKind": "Documentation",
       "baselineKind": "Documentation",
-      "seconds": 5.26
+      "seconds": 5.383
     }
   ]
 }

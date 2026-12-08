@@ -121,6 +121,15 @@ What to show / narrate:
    true` with one question for the reporter / Docs team — the agent asks
    instead of classifying it as a bug. Narrate: a triage agent that
    guesses here would misroute a docs question into the bug queue.
+   **Post-fix behaviour (eval v4, 2026-12-08):** the deterministic
+   docs-ambiguity gate in `agent/triage.ts` now forces this case to
+   kind `unsure` + `suggestedAction: "ask-reporter"` with a fixed
+   question for the reporter / Docs team — the draft no longer depends
+   on the LLM choosing needs-info. The v1 demo video (recorded
+   2026-12-03, pre-fix) shows the old behaviour — the classifier
+   confidently calling it a bug — narrated on camera as an honest miss;
+   that miss is what the gate fixes, and the current code + README
+   numbers are the post-fix state.
 3. **No CI context.** The terminal prints `No CI context for this case —
    nothing to verify.` Say so: not every issue has a PR to check, and the
    agent says that instead of inventing verification.
@@ -189,11 +198,12 @@ What to show / narrate:
 Show one slide (or the terminal output of `npm run eval` / the contents
 of `phase1/eval-results.json`). The number is:
 
-Measured 2026-12-03 (eval v3, `phase1/eval-results.json`, snapshot 2026-12-03):
+Measured 2026-12-08 (eval v4, `phase1/eval-results.json`, snapshot 2026-12-03):
 
-- **Area top-1: SIE 18/30 = 60.0% vs keyword baseline 16/30 = 53.3%.**
-- **Kind (bug vs Improvement): SIE 8/20 = 40.0% vs keyword baseline 6/20 = 30.0%.**
-- Median 7.13 seconds per issue; mean 6.02 SIE calls per issue. Needs review: 0. Skipped: 0.
+- **Area top-1: SIE 18/30 = 60.0% overall (18/29 = 62.1% decided, 1 abstain) vs keyword baseline 16/30 = 53.3%.**
+- **Kind (bug vs Improvement): SIE 6/20 = 30.0% overall (6/16 = 37.5% decided, 4 abstains) vs keyword baseline 6/20 = 30.0%.**
+- Median 7.17 seconds per issue; mean 6.02 SIE calls per issue. Needs review: 0. Skipped: 0.
+- Docs-ambiguity gate fired 12× across the 50 issues. It fixes case 2 (#78446) end to end — kind `unsure`, fixed Docs-team question, `ask-reporter` — at the price of 2 kind points on these sets (8/20 → 6/20), because the kind-20 set contains zero Documentation ground truth: a docs question correctly abstained on scores as a miss here, never as a win. Say that plainly on the slide; do not quote the decided-only kind number (37.5%) without the overall number (30.0%) and the abstain rate (20.0%).
 
 Say the method in one sentence on the slide: "Same 30 issues, same stripped input — labels removed before prediction, held-out issues excluded from the corpus, baseline on identical input." Then the caveats, in one line each on the slide: ground truth is skewed (bug 228 open vs Improvement 11, Documentation 1); severity is never scored; kind-20's 10th Improvement item (#75709) is one day outside the 90-day window. Do not present a severity or Documentation accuracy number — none exists.
 

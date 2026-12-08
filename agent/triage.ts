@@ -82,18 +82,108 @@ const KIND_OPTIONS: Record<string, string> = {
   Documentation: 'a documentation issue or request',
 };
 
+/**
+ * Deterministic docs/config-ambiguity gate (added 2026-12-08, eval v4).
+ *
+ * Failure mode it fixes: demo case #78446 — the sole open
+ * Documentation-labelled issue — is a docs question about standalone
+ * output paths ("I expect server.js to be present directly in ..."),
+ * yet the SIE kind classifier called it `bug` at 0.77 with a 0.62
+ * margin, and the draft's needsInfo came back false. A margin check
+ * alone cannot catch it: the model is confidently wrong.
+ *
+ * The gate is deterministic post-processing ON TOP of SIE, never a
+ * replacement: SIE still classifies; the gate only downgrades a
+ * confident `bug` to `unsure` (human review / ask-reporter) when the
+ * stripped text itself signals an expectation question with NO defect
+ * evidence. It runs on title + body only — labels are stripped before
+ * prediction, so the gate never sees true labels and cannot leak them.
+ * The patterns and thresholds below were fixed BEFORE the v4 eval run
+ * and are not tuned against held-out labels; the v4 eval reports
+ * whatever they do, good or bad.
+ */
+export type KindGate = 'docs-ambiguity' | null;
+
+/** Expectation framings: the reporter states what they expected, or asks
+ * whether the behaviour is intended / documented — a question, not a
+ * defect report. */
+const EXPECTATION_PATTERNS: ReadonlyArray<{ re: RegExp; label: string }> = [
+  { re: /\bI expect\b/i, label: 'I expect' },
+  { re: /\bexpected behaviou?r\b/i, label: 'expected behavior' },
+  { re: /\bis this (the )?(expected|intended|correct|normal)\b/i, label: 'is this expected/intended' },
+  { re: /\bintended behaviou?r\b/i, label: 'intended behavior' },
+  { re: /\bby design\b/i, label: 'by design' },
+  { re: /\bshould (this )?be documented\b/i, label: 'should be documented' },
+  { re: /\bnot documented\b/i, label: 'not documented' },
+  { re: /\bdocumentation (is )?(missing|unclear|incorrect|outdated|wrong)\b/i, label: 'documentation missing/unclear' },
+  { re: /\bdocs? (don't|do not|doesn't|does not) (say|mention|explain|cover)\b/i, label: 'docs do not say' },
+];
+
+/** Defect evidence: a genuine defect report almost always carries at
+ * least one of these. Their ABSENCE is half the ambiguity signal. */
+const DEFECT_EVIDENCE_PATTERNS: ReadonlyArray<{ re: RegExp; label: string }> = [
+  { re: /\bcrash(es|ed|ing)?\b/i, label: 'crash' },
+  { re: /\berror\b/i, label: 'error' },
+  { re: /\bfail(s|ed|ing|ure)?\b/i, label: 'fail' },
+  { re: /\bbroken\b/i, label: 'broken' },
+  { re: /\bwrong\b/i, label: 'wrong' },
+  { re: /\bregression\b/i, label: 'regression' },
+  { re: /\bexception\b/i, label: 'exception' },
+  { re: /\bdoes ?n'?t work\b/i, label: "doesn't work" },
+  { re: /\bdoes not work\b/i, label: 'does not work' },
+  { re: /\bnot working\b/i, label: 'not working' },
+  { re: /\bstopped working\b/i, label: 'stopped working' },
+  { re: /\bincorrect\b/i, label: 'incorrect' },
+  { re: /\bunexpected\b/i, label: 'unexpected' },
+  { re: /\bthrows?\b/i, label: 'throws' },
+  { re: /\bbug\b/i, label: 'bug' },
+];
+
+/**
+ * Returns the ambiguity reason when the text frames an expectation
+ * question with no defect evidence, else null. Pure function — no SIE,
+ * no labels.
+ */
+export function docsAmbiguityReason(text: string): string | null {
+  const expectation = EXPECTATION_PATTERNS.find((p) => p.re.test(text));
+  if (!expectation) return null;
+  const defect = DEFECT_EVIDENCE_PATTERNS.find((p) => p.re.test(text));
+  if (defect) return null;
+  return `expectation framing ("${expectation.label}") with no defect evidence`;
+}
+
+/**
+ * Downgrade a confident `bug` to `unsure` when the docs-ambiguity
+ * signal fires. Any other kind passes through untouched — the gate
+ * never promotes or re-labels, it only abstains. Pure function.
+ */
+export function applyKindGate(
+  kind: string,
+  text: string,
+): { kind: string; gate: KindGate; gateReason: string | null } {
+  if (kind !== 'bug') return { kind, gate: null, gateReason: null };
+  const reason = docsAmbiguityReason(text);
+  if (!reason) return { kind, gate: null, gateReason: null };
+  return { kind: 'unsure', gate: 'docs-ambiguity', gateReason: reason };
+}
+
 export async function predictKind(
   input: IssueInput,
 ): Promise<{
   kind: string;
   probabilities: Record<string, number>;
   margin: number;
+  gate: KindGate;
+  gateReason: string | null;
 }> {
   const probs = await sieCall(() =>
     decide('kind', 'What kind of issue is this?', KIND_OPTIONS, truncateForDecide(issueText(input))),
   );
   const { top, probabilities, margin } = pickTop(probs, Object.keys(KIND_OPTIONS));
-  return { kind: top, probabilities, margin };
+  // Deterministic gate on top of SIE: a confident `bug` that reads as a
+  // docs/config expectation question becomes `unsure` (ask-reporter).
+  const gated = applyKindGate(top, issueText(input));
+  return { kind: gated.kind, probabilities, margin, gate: gated.gate, gateReason: gated.gateReason };
 }
 
 export async function predictArea(
@@ -113,6 +203,14 @@ export async function predictArea(
   // No decide step here; "unsure" iff the top rerank score is below the
   // cookbook min_rerank_score of 0.50. Probabilities below are rerank
   // scores (top 5), not GLiNER probabilities.
+  //
+  // NOTE (2026-12-08, eval v4): a margin check (margin < MIN_MARGIN, the
+  // rule the kind path uses) was tried here and REVERTED after one eval
+  // run: rerank scores are not probabilities, and the 0.20 bar abstained
+  // on 13/30 area issues including 7 that were correct, dropping overall
+  // area accuracy to 11/30 = 36.7% — below the keyword baseline. The
+  // measurement is preserved in phase1/eval-results-v4.json; do not
+  // re-add a margin bar without a principled rerank-scale justification.
   const ranked = await sieCall(() =>
     rerank(
       text,
@@ -390,6 +488,7 @@ export async function draftTriageNote(
   area: string,
   similar: SimilarIssue[],
   ciContext?: unknown,
+  kindGate?: KindGate | null,
 ): Promise<Record<string, unknown>> {
   const severity = assessSeverity(input);
   const allowedUrls = new Set<string>(similar.map((s) => s.url));
@@ -464,6 +563,32 @@ export async function draftTriageNote(
         : kind === 'Improvement'
           ? 'route-to-feature-queue'
           : 'needs-human-review';
+  }
+
+  // Deterministic override (added 2026-12-08, eval v4): an `unsure` kind
+  // or area must never ship a confident-looking draft. The LLM's
+  // needsInfo is advisory here — the classifier's uncertainty is the
+  // authority. A docs-ambiguity gate firing asks the reporter / Docs
+  // team with a fixed question; any other unsure case goes to human
+  // review with the LLM's question when it gave one, else a fixed one.
+  if (kind === 'unsure' || area === 'unsure') {
+    if (kindGate === 'docs-ambiguity') {
+      note.needsInfo = {
+        needed: true,
+        question:
+          'Is the reported path/behaviour the intended behaviour, or is this a documentation gap? Please confirm the expected behaviour with the Docs team.',
+      };
+      note.suggestedAction = 'ask-reporter';
+    } else {
+      const existing =
+        note.needsInfo as { needed?: unknown; question?: unknown } | undefined;
+      const existingQuestion =
+        typeof existing?.question === 'string' && existing.question.length > 0
+          ? existing.question
+          : 'Could you confirm the expected behaviour and, if this is a defect, share a minimal reproduction?';
+      note.needsInfo = { needed: true, question: existingQuestion };
+      note.suggestedAction = 'needs-human-review';
+    }
   }
   return note;
 }

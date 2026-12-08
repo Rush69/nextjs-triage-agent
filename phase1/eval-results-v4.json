@@ -1,0 +1,662 @@
+{
+  "snapshotDate": "2026-12-03",
+  "nArea": 30,
+  "nKind": 20,
+  "sieAreaAccuracy": 0.36666666666666664,
+  "baselineAreaAccuracy": 0.5333333333333333,
+  "sieKindAccuracy": 0.3,
+  "baselineKindAccuracy": 0.3,
+  "sieAreaDecidedAccuracy": 0.6875,
+  "sieKindDecidedAccuracy": 0.375,
+  "areaAbstains": 14,
+  "kindAbstains": 4,
+  "areaAbstainRate": 0.4666666666666667,
+  "kindAbstainRate": 0.2,
+  "kindGateDocsFired": 12,
+  "kindConfusion": {
+    "bug": {
+      "bug": 6,
+      "unsure": 3,
+      "Documentation": 1
+    },
+    "Improvement": {
+      "Documentation": 8,
+      "bug": 1,
+      "unsure": 1
+    }
+  },
+  "areaPerClass": {
+    "CSS": {
+      "n": 1,
+      "correct": 0
+    },
+    "Cache Components": {
+      "n": 1,
+      "correct": 0
+    },
+    "Connection": {
+      "n": 1,
+      "correct": 0
+    },
+    "Draft Mode": {
+      "n": 2,
+      "correct": 0
+    },
+    "Dynamic Routes": {
+      "n": 2,
+      "correct": 0
+    },
+    "Error Handling": {
+      "n": 2,
+      "correct": 0
+    },
+    "Error Overlay": {
+      "n": 2,
+      "correct": 2
+    },
+    "Form (next/form)": {
+      "n": 1,
+      "correct": 1
+    },
+    "Headers": {
+      "n": 2,
+      "correct": 1
+    },
+    "Image (next/image)": {
+      "n": 2,
+      "correct": 1
+    },
+    "Linking and Navigating": {
+      "n": 1,
+      "correct": 1
+    },
+    "Linting": {
+      "n": 1,
+      "correct": 0
+    },
+    "Loading UI and Streaming": {
+      "n": 1,
+      "correct": 0
+    },
+    "Metadata": {
+      "n": 1,
+      "correct": 0
+    },
+    "Output": {
+      "n": 1,
+      "correct": 0
+    },
+    "Performance": {
+      "n": 1,
+      "correct": 1
+    },
+    "Redirects": {
+      "n": 1,
+      "correct": 0
+    },
+    "Route Handlers": {
+      "n": 1,
+      "correct": 1
+    },
+    "Runtime": {
+      "n": 1,
+      "correct": 0
+    },
+    "Script (next/script)": {
+      "n": 1,
+      "correct": 0
+    },
+    "Server Actions": {
+      "n": 1,
+      "correct": 0
+    },
+    "Turbopack": {
+      "n": 1,
+      "correct": 1
+    },
+    "TypeScript": {
+      "n": 1,
+      "correct": 1
+    },
+    "create-next-app": {
+      "n": 1,
+      "correct": 1
+    }
+  },
+  "areaConfusionPairs": {
+    "Draft Mode -> unsure": 2,
+    "Error Handling -> unsure": 2,
+    "CSS -> Cache Components": 1,
+    "Cache Components -> unsure": 1,
+    "Connection -> Instrumentation": 1,
+    "Dynamic Routes -> unsure": 1,
+    "Headers -> Cache Components": 1,
+    "Linting -> unsure": 1,
+    "Loading UI and Streaming -> unsure": 1,
+    "Metadata -> unsure": 1,
+    "Output -> unsure": 1,
+    "Redirects -> Linking and Navigating": 1,
+    "Runtime -> unsure": 1,
+    "Script (next/script) -> unsure": 1,
+    "Server Actions -> unsure": 1,
+    "Dynamic Routes -> Cache Components": 1,
+    "Image (next/image) -> unsure": 1
+  },
+  "medianSecondsPerIssue": 7.355,
+  "sieCallsPerIssue": 6.02,
+  "skippedNoGroundTruth": 0,
+  "perIssue": [
+    {
+      "number": 99905,
+      "trueArea": "CSS",
+      "sieArea": "Cache Components",
+      "baselineArea": "CSS",
+      "trueKind": null,
+      "sieKind": "unsure",
+      "baselineKind": "unsure",
+      "sieKindGate": "docs-ambiguity",
+      "seconds": 261.837
+    },
+    {
+      "number": 98306,
+      "trueArea": "Cache Components",
+      "sieArea": "unsure",
+      "baselineArea": "Cache Components",
+      "trueKind": null,
+      "sieKind": "bug",
+      "baselineKind": "bug",
+      "seconds": 7.451
+    },
+    {
+      "number": 102742,
+      "trueArea": "Connection",
+      "sieArea": "Instrumentation",
+      "baselineArea": "Connection",
+      "trueKind": null,
+      "sieKind": "Documentation",
+      "baselineKind": "Documentation",
+      "seconds": 7.118
+    },
+    {
+      "number": 99424,
+      "trueArea": "Draft Mode",
+      "sieArea": "unsure",
+      "baselineArea": "Draft Mode",
+      "trueKind": null,
+      "sieKind": "unsure",
+      "baselineKind": "Documentation",
+      "sieKindGate": "docs-ambiguity",
+      "seconds": 7.465
+    },
+    {
+      "number": 99428,
+      "trueArea": "Dynamic Routes",
+      "sieArea": "unsure",
+      "baselineArea": "Turbopack",
+      "trueKind": null,
+      "sieKind": "unsure",
+      "baselineKind": "unsure",
+      "sieKindGate": "docs-ambiguity",
+      "seconds": 7.375
+    },
+    {
+      "number": 100829,
+      "trueArea": "Error Handling",
+      "sieArea": "unsure",
+      "baselineArea": "Error Handling",
+      "trueKind": null,
+      "sieKind": "unsure",
+      "baselineKind": "bug",
+      "seconds": 7.893
+    },
+    {
+      "number": 98468,
+      "trueArea": "Error Overlay",
+      "sieArea": "Error Overlay",
+      "baselineArea": "Error Overlay",
+      "trueKind": null,
+      "sieKind": "bug",
+      "baselineKind": "bug",
+      "seconds": 7.504
+    },
+    {
+      "number": 98404,
+      "trueArea": "Form (next/form)",
+      "sieArea": "Form (next/form)",
+      "baselineArea": "After",
+      "trueKind": null,
+      "sieKind": "unsure",
+      "baselineKind": "Documentation",
+      "sieKindGate": "docs-ambiguity",
+      "seconds": 5.639
+    },
+    {
+      "number": 100959,
+      "trueArea": "Headers",
+      "sieArea": "Cache Components",
+      "baselineArea": "Metadata",
+      "trueKind": null,
+      "sieKind": "bug",
+      "baselineKind": "bug",
+      "seconds": 7.666
+    },
+    {
+      "number": 100299,
+      "trueArea": "Image (next/image)",
+      "sieArea": "Image (next/image)",
+      "baselineArea": "Image (next/image)",
+      "trueKind": null,
+      "sieKind": "unsure",
+      "baselineKind": "unsure",
+      "sieKindGate": "docs-ambiguity",
+      "seconds": 6.071
+    },
+    {
+      "number": 101096,
+      "trueArea": "Linking and Navigating",
+      "sieArea": "Linking and Navigating",
+      "baselineArea": "Turbopack",
+      "trueKind": null,
+      "sieKind": "bug",
+      "baselineKind": "bug",
+      "seconds": 5.749
+    },
+    {
+      "number": 100531,
+      "trueArea": "Linting",
+      "sieArea": "unsure",
+      "baselineArea": "Form (next/form)",
+      "trueKind": null,
+      "sieKind": "bug",
+      "baselineKind": "bug",
+      "seconds": 7.372
+    },
+    {
+      "number": 99339,
+      "trueArea": "Loading UI and Streaming",
+      "sieArea": "unsure",
+      "baselineArea": "Loading UI and Streaming",
+      "trueKind": null,
+      "sieKind": "bug",
+      "baselineKind": "bug",
+      "seconds": 7.356
+    },
+    {
+      "number": 99473,
+      "trueArea": "Metadata",
+      "sieArea": "unsure",
+      "baselineArea": "Route Handlers",
+      "trueKind": null,
+      "sieKind": "unsure",
+      "baselineKind": "unsure",
+      "sieKindGate": "docs-ambiguity",
+      "seconds": 7.591
+    },
+    {
+      "number": 102493,
+      "trueArea": "Output",
+      "sieArea": "unsure",
+      "baselineArea": "Middleware",
+      "trueKind": null,
+      "sieKind": "unsure",
+      "baselineKind": "unsure",
+      "sieKindGate": "docs-ambiguity",
+      "seconds": 7.462
+    },
+    {
+      "number": 99440,
+      "trueArea": "Performance",
+      "sieArea": "Performance",
+      "baselineArea": "Performance",
+      "trueKind": null,
+      "sieKind": "unsure",
+      "baselineKind": "unsure",
+      "sieKindGate": "docs-ambiguity",
+      "seconds": 5.803
+    },
+    {
+      "number": 99029,
+      "trueArea": "Redirects",
+      "sieArea": "Linking and Navigating",
+      "baselineArea": "After",
+      "trueKind": null,
+      "sieKind": "bug",
+      "baselineKind": "bug",
+      "seconds": 5.487
+    },
+    {
+      "number": 98960,
+      "trueArea": "Route Handlers",
+      "sieArea": "Route Handlers",
+      "baselineArea": "Route Handlers",
+      "trueKind": null,
+      "sieKind": "bug",
+      "baselineKind": "bug",
+      "seconds": 7.428
+    },
+    {
+      "number": 100151,
+      "trueArea": "Runtime",
+      "sieArea": "unsure",
+      "baselineArea": "Turbopack",
+      "trueKind": null,
+      "sieKind": "bug",
+      "baselineKind": "bug",
+      "seconds": 7.806
+    },
+    {
+      "number": 101885,
+      "trueArea": "Script (next/script)",
+      "sieArea": "unsure",
+      "baselineArea": "CSS",
+      "trueKind": null,
+      "sieKind": "unsure",
+      "baselineKind": "unsure",
+      "seconds": 5.703
+    },
+    {
+      "number": 102250,
+      "trueArea": "Server Actions",
+      "sieArea": "unsure",
+      "baselineArea": "Server Actions",
+      "trueKind": null,
+      "sieKind": "bug",
+      "baselineKind": "bug",
+      "seconds": 7.49
+    },
+    {
+      "number": 101216,
+      "trueArea": "Turbopack",
+      "sieArea": "Turbopack",
+      "baselineArea": "Turbopack",
+      "trueKind": null,
+      "sieKind": "bug",
+      "baselineKind": "Documentation",
+      "seconds": 5.85
+    },
+    {
+      "number": 98251,
+      "trueArea": "TypeScript",
+      "sieArea": "TypeScript",
+      "baselineArea": "After",
+      "trueKind": null,
+      "sieKind": "bug",
+      "baselineKind": "bug",
+      "seconds": 5.822
+    },
+    {
+      "number": 99766,
+      "trueArea": "create-next-app",
+      "sieArea": "create-next-app",
+      "baselineArea": "After",
+      "trueKind": null,
+      "sieKind": "unsure",
+      "baselineKind": "unsure",
+      "sieKindGate": "docs-ambiguity",
+      "seconds": 7.316
+    },
+    {
+      "number": 98720,
+      "trueArea": "Draft Mode",
+      "sieArea": "unsure",
+      "baselineArea": "Draft Mode",
+      "trueKind": null,
+      "sieKind": "bug",
+      "baselineKind": "bug",
+      "seconds": 7.584
+    },
+    {
+      "number": 99374,
+      "trueArea": "Dynamic Routes",
+      "sieArea": "Cache Components",
+      "baselineArea": "Server Actions",
+      "trueKind": null,
+      "sieKind": "bug",
+      "baselineKind": "bug",
+      "seconds": 7.955
+    },
+    {
+      "number": 99915,
+      "trueArea": "Error Handling",
+      "sieArea": "unsure",
+      "baselineArea": "Error Handling",
+      "trueKind": null,
+      "sieKind": "bug",
+      "baselineKind": "bug",
+      "seconds": 7.173
+    },
+    {
+      "number": 98467,
+      "trueArea": "Error Overlay",
+      "sieArea": "Error Overlay",
+      "baselineArea": "Error Overlay",
+      "trueKind": null,
+      "sieKind": "bug",
+      "baselineKind": "bug",
+      "seconds": 7.353
+    },
+    {
+      "number": 100721,
+      "trueArea": "Headers",
+      "sieArea": "Headers",
+      "baselineArea": "Route Handlers",
+      "trueKind": null,
+      "sieKind": "unsure",
+      "baselineKind": "unsure",
+      "sieKindGate": "docs-ambiguity",
+      "seconds": 7.58
+    },
+    {
+      "number": 98402,
+      "trueArea": "Image (next/image)",
+      "sieArea": "unsure",
+      "baselineArea": "Image (next/image)",
+      "trueKind": null,
+      "sieKind": "bug",
+      "baselineKind": "bug",
+      "seconds": 7.505
+    },
+    {
+      "number": 101501,
+      "trueArea": null,
+      "sieArea": "unsure",
+      "baselineArea": "Turbopack",
+      "trueKind": "bug",
+      "sieKind": "bug",
+      "baselineKind": "bug",
+      "seconds": 7.466
+    },
+    {
+      "number": 71889,
+      "trueArea": null,
+      "sieArea": "Turbopack",
+      "baselineArea": "Turbopack",
+      "trueKind": "bug",
+      "sieKind": "unsure",
+      "baselineKind": "unsure",
+      "sieKindGate": "docs-ambiguity",
+      "seconds": 7.402
+    },
+    {
+      "number": 69043,
+      "trueArea": null,
+      "sieArea": "Parallel & Intercepting Routes",
+      "baselineArea": "Server Actions",
+      "trueKind": "bug",
+      "sieKind": "bug",
+      "baselineKind": "bug",
+      "seconds": 7.51
+    },
+    {
+      "number": 66016,
+      "trueArea": null,
+      "sieArea": "Linking and Navigating",
+      "baselineArea": "Output",
+      "trueKind": "bug",
+      "sieKind": "bug",
+      "baselineKind": "bug",
+      "seconds": 7.394
+    },
+    {
+      "number": 69125,
+      "trueArea": null,
+      "sieArea": "unsure",
+      "baselineArea": "Lazy Loading",
+      "trueKind": "bug",
+      "sieKind": "Documentation",
+      "baselineKind": "Documentation",
+      "seconds": 7.671
+    },
+    {
+      "number": 67910,
+      "trueArea": null,
+      "sieArea": "Runtime",
+      "baselineArea": "Webpack",
+      "trueKind": "bug",
+      "sieKind": "bug",
+      "baselineKind": "bug",
+      "seconds": 5.31
+    },
+    {
+      "number": 66572,
+      "trueArea": null,
+      "sieArea": "unsure",
+      "baselineArea": "Webpack",
+      "trueKind": "bug",
+      "sieKind": "bug",
+      "baselineKind": "bug",
+      "seconds": 5.699
+    },
+    {
+      "number": 99771,
+      "trueArea": null,
+      "sieArea": "unsure",
+      "baselineArea": "Output",
+      "trueKind": "bug",
+      "sieKind": "unsure",
+      "baselineKind": "Documentation",
+      "seconds": 5.603
+    },
+    {
+      "number": 73085,
+      "trueArea": null,
+      "sieArea": "unsure",
+      "baselineArea": "Middleware",
+      "trueKind": "bug",
+      "sieKind": "bug",
+      "baselineKind": "bug",
+      "seconds": 5.811
+    },
+    {
+      "number": 69222,
+      "trueArea": null,
+      "sieArea": "unsure",
+      "baselineArea": "Parallel & Intercepting Routes",
+      "trueKind": "bug",
+      "sieKind": "unsure",
+      "baselineKind": "unsure",
+      "sieKindGate": "docs-ambiguity",
+      "seconds": 7.287
+    },
+    {
+      "number": 80665,
+      "trueArea": null,
+      "sieArea": "Turbopack",
+      "baselineArea": "Turbopack",
+      "trueKind": "Improvement",
+      "sieKind": "Documentation",
+      "baselineKind": "Documentation",
+      "seconds": 5.345
+    },
+    {
+      "number": 61156,
+      "trueArea": null,
+      "sieArea": "Internationalization (i18n)",
+      "baselineArea": "Internationalization (i18n)",
+      "trueKind": "Improvement",
+      "sieKind": "Documentation",
+      "baselineKind": "Documentation",
+      "seconds": 7.537
+    },
+    {
+      "number": 82387,
+      "trueArea": null,
+      "sieArea": "unsure",
+      "baselineArea": "Loading UI and Streaming",
+      "trueKind": "Improvement",
+      "sieKind": "Documentation",
+      "baselineKind": "Documentation",
+      "seconds": 5.621
+    },
+    {
+      "number": 53734,
+      "trueArea": null,
+      "sieArea": "unsure",
+      "baselineArea": "unsure",
+      "trueKind": "Improvement",
+      "sieKind": "Documentation",
+      "baselineKind": "Documentation",
+      "seconds": 7.328
+    },
+    {
+      "number": 77598,
+      "trueArea": null,
+      "sieArea": "Linting",
+      "baselineArea": "Form (next/form)",
+      "trueKind": "Improvement",
+      "sieKind": "Documentation",
+      "baselineKind": "Documentation",
+      "seconds": 6.987
+    },
+    {
+      "number": 83324,
+      "trueArea": null,
+      "sieArea": "unsure",
+      "baselineArea": "Pages Router",
+      "trueKind": "Improvement",
+      "sieKind": "Documentation",
+      "baselineKind": "Documentation",
+      "seconds": 5.487
+    },
+    {
+      "number": 74012,
+      "trueArea": null,
+      "sieArea": "Cache Components",
+      "baselineArea": "Dynamic Routes",
+      "trueKind": "Improvement",
+      "sieKind": "Documentation",
+      "baselineKind": "Documentation",
+      "seconds": 7.745
+    },
+    {
+      "number": 76998,
+      "trueArea": null,
+      "sieArea": "create-next-app",
+      "baselineArea": "Image (next/image)",
+      "trueKind": "Improvement",
+      "sieKind": "bug",
+      "baselineKind": "Documentation",
+      "seconds": 5.956
+    },
+    {
+      "number": 77343,
+      "trueArea": null,
+      "sieArea": "Headers",
+      "baselineArea": "Headers",
+      "trueKind": "Improvement",
+      "sieKind": "unsure",
+      "baselineKind": "Documentation",
+      "seconds": 5.604
+    },
+    {
+      "number": 75709,
+      "trueArea": null,
+      "sieArea": "Server Actions",
+      "baselineArea": "Image (next/image)",
+      "trueKind": "Improvement",
+      "sieKind": "Documentation",
+      "baselineKind": "Documentation",
+      "seconds": 5.575
+    }
+  ]
+}
