@@ -171,8 +171,13 @@ below. Never quote the decided-only number without the other two.
 
 Measured 2026-12-08 (eval v4, `phase1/eval-results.json`, snapshot 2026-12-03):
 
-- **Area top-1: SIE 18/30 = 60.0% overall (18/29 = 62.1% decided, 1 abstain = 3.3%) vs keyword baseline 16/30 = 53.3%.**
-- **Kind (bug vs Improvement): SIE 6/20 = 30.0% overall (6/16 = 37.5% decided, 4 abstains = 20.0%) vs keyword baseline 6/20 = 30.0%.**
+### Primary — area top-1 (N=30)
+
+- **SIE 18/30 = 60.0% overall (18/29 = 62.1% decided, 1 abstain = 3.3%) vs keyword baseline 16/30 = 53.3%.**
+
+### Secondary — kind, bug vs Improvement (N=20)
+
+- **SIE 6/20 = 30.0% overall (6/16 = 37.5% decided, 4 abstains = 20.0%) vs keyword baseline 6/20 = 30.0% — at baseline parity.** Down from 8/20 in v3: the gate abstained on 2 genuine bugs, and this set contains zero Documentation ground truth, so a docs question correctly abstained on scores as a miss here, never as a win.
 - Median 7.17 seconds per issue; mean 6.02 SIE calls per issue.
 - Needs review (transient failure, counted as a miss): 0. Skipped (no ground-truth label): 0.
 - Docs-ambiguity gate fired 12× across the 50 issues.
